@@ -6,6 +6,7 @@
 #include <Dynamixel2Arduino.h>
 #include <Wire.h>
 #include <WDT.h>
+#include <EEPROM.h>
 #include <Adafruit_NeoPixel.h>
 
 // If anything stalls the loop (an I2C lock-up from the eye matrices froze the
@@ -15,6 +16,9 @@ static const uint32_t HW_WATCHDOG_MS = 2000;
 static const unsigned int I2C_TIMEOUT_US = 5000;
 bool resetByWatchdog = false;
 using namespace ControlTableItem;
+// Saved multi-turn positions (see loadTurns). Declared up here because the Arduino build puts its
+// generated function prototypes above the first function, and turnsCheck() takes one.
+struct SavedTurns { uint32_t magic; int32_t pos[4]; uint32_t check; };
 
 // Eyes (two HT16K33 8x8 on I2C A4/A5) and the 24px SK6812 RGBW ring on D6.
 // They follow the timeline whenever the host streams EYES/RING lines, armed or
@@ -27,6 +31,12 @@ static const uint8_t IDLE_EYE_L[8] = {0, 16, 56, 56, 56, 56, 16, 0};
 static const uint8_t IDLE_EYE_R[8] = {0, 8, 28, 28, 28, 28, 8, 0};
 Adafruit_NeoPixel ring(RING_COUNT, PIN_RING, NEO_GRBW + NEO_KHZ800);
 uint8_t eyeDim[2] = {255, 255};
+// Eyes received but not yet sent to the matrices. The I2C transfer is done later, in the quiet
+// after the host's burst (like the ring redraw): its interrupts kept the serial receive interrupt
+// from picking up bytes still streaming in (the chip holds one received byte), and the RING line
+// that follows EYES in a tick lost bytes - measured: eyes or ring alone never, both ~13 lines/min.
+uint8_t pendingEyeRows[16], pendingEyeDim[2];
+bool eyesPending = false;
 bool lightsActive = false;
 unsigned long lastLightMs = 0;
 uint32_t i2cErrors = 0;
@@ -35,6 +45,27 @@ uint32_t i2cErrors = 0;
 static const unsigned long RING_QUIET_MS = 3;
 bool ringPending = false;
 unsigned long lastByteMs = 0;
+// Ring values are kept as fractions of a level (the host sends full-resolution colour plus the
+// power scale): a dim ring at 35% has only ~6-46 real levels per channel. A value between two
+// levels lights that fraction of the LEDs one level higher, in a fixed evenly spread order, so
+// the diffused ring changes in ~24x finer steps with no flicker.
+// RING frames come only ~10 times a second (bandwidth); between them the ring glides from what
+// it shows to the newest frame over the measured gap between frames, so it can be redrawn far
+// more often than frames arrive (at ~9 updates/s most steps were visible).
+// ring.show() blocks interrupts for ~1 ms and serial bytes arriving meanwhile are lost (measured
+// 3-10% of lines when redrawing at arbitrary moments). The host ends every tick with a "D" line,
+// after which the next byte is a whole tick away: the ring is redrawn right then (~60 times a
+// second). A host that sends no "D" gets the ring drawn right after each RING line instead.
+float ringFrom[RING_COUNT * 4], ringTo[RING_COUNT * 4];
+unsigned long ringGlideStartMs = 0, ringGlideMs = 100, lastRingLineMs = 0, lastDrawMarkMs = 0;
+bool ringDrawMarked = false;
+uint32_t ringDraws = 0;
+static const unsigned long DRAW_MARK_FRESH_MS = 500;
+static const unsigned long DRAW_QUIET_MS = 2;
+// A "D" mark is only good for a redraw this soon after it: the next tick's bytes are then still
+// ~20 ms away. If the loop was busy (motor bus reads) and gets there later, the redraw is skipped
+// rather than risked against the next tick; the glide simply carries on at the next mark.
+static const unsigned long DRAW_LATE_MS = 10;
 uint32_t badLines = 0;
 
 struct Axis {
@@ -76,11 +107,14 @@ static const unsigned long TRACKING_TIMEOUT_MS = 1500;
 // Streaming speed caps (Profile Velocity units) cover 08 Final Exhibition's
 // peak axis speeds with ~25% headroom: yaw ~4300, tilt ~810 (spin wobble),
 // body ~3800 (spin unwind), rail ~910 raw/s.
+// Default pose re-captured from present positions on 2026-11-02; limits moved with it
+// (matches SAFE_RAW in src/runtime/hardwareMap.ts). Rail re-captured on 2026-11-02 with the rail held
+// at each place: all the way toward the audience -1282, default 335, all the way toward the monitor 6396.
 Axis axes[] = {
-  {"YAW", 1, -3362, 8543, 11905, 1200, 360, 20, 1692},
-  {"TILT", 2, 1829, 2248, 419, 100, 70, 10, 2055},
-  {"BODY", 3, -5073, 9312, 14385, 1200, 310, 15, 2184},
-  {"RAIL", 4, -2522, 4113, 6635, 800, 130, 10, 242},
+  {"YAW", 1, -3731, 8174, 11905, 1200, 360, 20, 1323},
+  {"TILT", 2, 1812, 2231, 419, 100, 70, 10, 2038},
+  {"BODY", 3, -8954, 5431, 14385, 1200, 310, 15, -1697},
+  {"RAIL", 4, -1282, 6396, 7678, 800, 130, 10, 335},
 };
 #elif defined(LIEU_STAGE6_MODERATE)
 Axis axes[] = {
@@ -175,12 +209,35 @@ static bool eyePresent(uint8_t side) {
 }
 
 static void lightsIdle() {
+  eyesPending = false;
   eyeShow(0, IDLE_EYE_L, 13);
   eyeShow(1, IDLE_EYE_R, 13);
   ring.clear();
   ring.show();
+  for (uint8_t b = 0; b < RING_COUNT * 4; ++b) ringFrom[b] = ringTo[b] = 0;
   ringPending = false;
   lightsActive = false;
+}
+
+static float ringGlideAt(uint8_t b, unsigned long now) {
+  const float u = min(1.0f, (float)(now - ringGlideStartMs) / (float)ringGlideMs);
+  return ringFrom[b] + (ringTo[b] - ringFrom[b]) * u;
+}
+
+// Draws the glide position for now, spatially dithered.
+static void ringDraw(unsigned long now) {
+  uint8_t level[4];
+  for (uint8_t i = 0; i < RING_COUNT; ++i) {
+    const float threshold = fmodf(i * 0.6180339f + 0.5f, 1.0f); // golden-ratio order: evenly spread
+    for (uint8_t c = 0; c < 4; ++c) {
+      const float want = constrain(ringGlideAt(4 * i + c, now), 0.0f, 255.0f);
+      const float base = floorf(want);
+      level[c] = (uint8_t)min(255.0f, base + (want - base > threshold ? 1.0f : 0.0f));
+    }
+    ring.setPixelColor(i, ring.Color(level[0], level[1], level[2], level[3]));
+  }
+  ring.show();
+  ++ringDraws;
 }
 
 static int8_t hexValue(char c) {
@@ -207,24 +264,33 @@ static void handleEyes() {
   char* dimL = strtok(nullptr, " ");
   char* dimR = strtok(nullptr, " ");
   if (!parseHex(rowText, rows, 16) || !dimL || !dimR) { Serial.println(F("REFUSE reason=bad-eyes")); return; }
-  eyeShow(0, rows, (uint8_t)strtol(dimL, nullptr, 10));
-  eyeShow(1, rows + 8, (uint8_t)strtol(dimR, nullptr, 10));
+  memcpy(pendingEyeRows, rows, sizeof(rows));
+  pendingEyeDim[0] = (uint8_t)strtol(dimL, nullptr, 10);
+  pendingEyeDim[1] = (uint8_t)strtol(dimR, nullptr, 10);
+  eyesPending = true;
   lightsActive = true;
   lastLightMs = millis();
   if (activeMode == MODE_ALL) lastHostMs = lastLightMs; // the host is alive even if a motion line was lost
 }
 
-// RING <192 hex: 24 x R,G,B,W> already scaled to the power budget by the host
+// RING <192 hex: 24 x R,G,B,W> [scale in 1/10000]: full-resolution colour and the power-budget
+// scale the host computed. Without the scale the values are taken as already scaled.
 static void handleRing() {
   uint8_t px[RING_COUNT * 4];
   if (!parseHex(strtok(nullptr, " "), px, sizeof(px))) { Serial.println(F("REFUSE reason=bad-ring")); return; }
-  for (uint8_t i = 0; i < RING_COUNT; ++i) {
-    const uint8_t* p = px + 4 * i;
-    ring.setPixelColor(i, ring.Color(p[0], p[1], p[2], p[3]));
-  }
-  ringPending = true;
+  const char* scaleText = strtok(nullptr, " ");
+  const float scale = scaleText ? constrain(strtol(scaleText, nullptr, 10), 0L, 10000L) / 10000.0f : 1.0f;
+  const unsigned long now = millis();
+  // The next glide starts from what the ring shows right now and lasts as long as the last gap
+  // between frames (the first frame after a pause fades in over 100 ms).
+  for (uint8_t b = 0; b < RING_COUNT * 4; ++b) ringFrom[b] = ringGlideAt(b, now);
+  for (uint8_t b = 0; b < RING_COUNT * 4; ++b) ringTo[b] = px[b] * scale;
+  const unsigned long gap = now - lastRingLineMs;
+  ringGlideMs = gap > 250 ? 100 : max(30UL, gap);
+  ringGlideStartMs = lastRingLineMs = now;
+  if (now - lastDrawMarkMs > DRAW_MARK_FRESH_MS) ringPending = true; // host without "D" marks
   lightsActive = true;
-  lastLightMs = millis();
+  lastLightMs = now;
   if (activeMode == MODE_ALL) lastHostMs = lastLightMs;
 }
 
@@ -236,6 +302,94 @@ static float profileToRawPerSec(uint32_t profileVelocity) {
 static int32_t readRaw(uint8_t id) {
   const float raw = dxl.getPresentPosition(id, UNIT_RAW);
   return isfinite(raw) ? lroundf(raw) : INT32_MIN;
+}
+
+// Whole-turn recovery. The motors' absolute encoder only knows the angle within one motor turn;
+// the turn count lives in RAM and is lost when a motor loses power. Yaw, Body and Rail use several
+// turns, so after a power cycle they would read a whole turn (4096) away from where they are.
+// The last known position of every axis is kept here and in the board's EEPROM; a reading more
+// than half a turn away from it (with torque off) is moved back by whole turns through the
+// motor's Homing Offset, so present and goal positions stay in the same frame as before.
+// Assumes the mechanism was not turned by hand more than half a motor turn while unpowered.
+// Only a motor that really lost power is corrected: once checked, a motor carries a mark in its
+// Goal PWM (one below its PWM Limit, a RAM item that returns to the limit at power-up). A board
+// reset alone (USB replug, upload) leaves the mark, so the motor's own count is trusted then,
+// even if the saved position is stale from a session that was cut off mid-move.
+static const int32_t RAW_PER_TURN = 4096;
+static const uint32_t TURNS_MAGIC = 0x4C545231; // "LTR1"
+static const unsigned long TURNS_SAVE_EVERY_MS = 3000;
+static const int32_t TURNS_SAVE_DELTA_RAW = 32;
+int32_t homeRaw[4];        // the table's default pose, the anchor when nothing was saved yet
+int32_t lastKnown[4];      // newest trusted position per axis
+int32_t savedPos[4];       // what EEPROM holds
+bool turnsSaved = false;
+unsigned long lastTurnsSaveMs = 0;
+uint8_t turnFixes = 0;
+int8_t lastFixAxis = -1;
+int32_t lastFixTurns = 0;
+
+// True when the motor still carries the mark, i.e. it has kept power since it was last checked.
+static bool motorKeptPower(uint8_t id) {
+  const int32_t limit = (int32_t)dxl.readControlTableItem(PWM_LIMIT, id);
+  return limit > 1 && (int32_t)dxl.readControlTableItem(GOAL_PWM, id) == limit - 1;
+}
+
+static bool markMotor(uint8_t id) {
+  const int32_t limit = (int32_t)dxl.readControlTableItem(PWM_LIMIT, id);
+  return limit > 1 && dxl.writeControlTableItem(GOAL_PWM, id, limit - 1);
+}
+
+static uint32_t turnsCheck(const SavedTurns& s) {
+  uint32_t c = s.magic;
+  for (uint8_t i = 0; i < 4; ++i) c = (c * 31u) ^ (uint32_t)s.pos[i];
+  return c;
+}
+
+static void loadTurns() {
+  SavedTurns s;
+  EEPROM.get(0, s);
+  turnsSaved = s.magic == TURNS_MAGIC && s.check == turnsCheck(s);
+  for (uint8_t i = 0; i < 4; ++i) lastKnown[i] = savedPos[i] = turnsSaved ? s.pos[i] : homeRaw[i];
+}
+
+// Called only while every motor is released: a flash write blocks for a few milliseconds.
+static void maybeSaveTurns() {
+  if (millis() - lastTurnsSaveMs < TURNS_SAVE_EVERY_MS) return;
+  bool changed = !turnsSaved;
+  for (uint8_t i = 0; i < 4; ++i) if (labs(lastKnown[i] - savedPos[i]) > TURNS_SAVE_DELTA_RAW) changed = true;
+  if (!changed) return;
+  lastTurnsSaveMs = millis();
+  SavedTurns s;
+  s.magic = TURNS_MAGIC;
+  for (uint8_t i = 0; i < 4; ++i) s.pos[i] = lastKnown[i];
+  s.check = turnsCheck(s);
+  EEPROM.put(0, s);
+  for (uint8_t i = 0; i < 4; ++i) savedPos[i] = lastKnown[i];
+  turnsSaved = true;
+}
+
+// present: a fresh reading of axis i with its torque off. Corrects a lost turn count in place.
+static void trackTurns(uint8_t i, int32_t& present) {
+  const uint8_t id = axes[i].id;
+  if (motorKeptPower(id)) { lastKnown[i] = present; return; }
+  const int32_t turns = (int32_t)lroundf((float)(lastKnown[i] - present) / RAW_PER_TURN);
+  if (turns != 0) {
+    const int32_t offset = (int32_t)dxl.readControlTableItem(HOMING_OFFSET, id);
+    const int32_t expected = present + turns * RAW_PER_TURN;
+    int32_t now = INT32_MIN;
+    if (dxl.writeControlTableItem(HOMING_OFFSET, id, offset + turns * RAW_PER_TURN)) { delay(5); now = readRaw(id); }
+    Serial.print(F("TURNS axis=")); Serial.print(axes[i].name);
+    Serial.print(F(" read=")); Serial.print(present);
+    Serial.print(F(" turns=")); Serial.print(turns);
+    if (now == INT32_MIN || labs(now - expected) > 16) { Serial.println(F(" result=failed")); return; }
+    Serial.print(F(" now=")); Serial.println(now);
+    present = now;
+    ++turnFixes;
+    lastFixAxis = i;
+    lastFixTurns = turns;
+  }
+  markMotor(id);
+  lastKnown[i] = present;
 }
 
 static Axis* findAxis(const char* name) {
@@ -273,6 +427,7 @@ static bool axisReady(Axis& axis, int32_t& present, int32_t margin = 0) {
   present = INT32_MIN;
   if (dxl.ping(axis.id)) {
     present = readRaw(axis.id);
+    if (present != INT32_MIN) trackTurns(&axis - axes, present); // every caller has released torque first
     hwError = (int32_t)dxl.readControlTableItem(HARDWARE_ERROR_STATUS, axis.id);
   }
   if (present != INT32_MIN && hwError == 0 && present >= axis.minRaw - margin && present <= axis.maxRaw + margin) return true;
@@ -431,11 +586,43 @@ static void printInfo() {
   Serial.print(F(" eyeR=0x71:")); Serial.print(eyePresent(1) ? F("ok") : F("MISSING"));
   Serial.print(F(" ring=D6x")); Serial.print(RING_COUNT);
   Serial.print(F(" i2c_errors=")); Serial.print(i2cErrors);
-  Serial.print(F(" bad_lines=")); Serial.println(badLines);
+  Serial.print(F(" bad_lines=")); Serial.print(badLines);
+  Serial.print(F(" ring_draws=")); Serial.println(ringDraws);
   Serial.print(F("LAST_RELEASE reason="));
   if (lastReleaseReason) { Serial.print(lastReleaseReason); Serial.print(F(" ago_ms=")); Serial.println(millis() - lastReleaseAtMs); }
   else Serial.println(F("none"));
   Serial.print(F("LAST_RESET watchdog=")); Serial.println(resetByWatchdog ? F("yes") : F("no"));
+  Serial.print(F("TURNS saved=")); Serial.print(turnsSaved ? F("yes") : F("no"));
+  Serial.print(F(" fixes=")); Serial.print(turnFixes);
+  for (uint8_t i = 0; i < 4; ++i) { Serial.print(F(" last")); Serial.print(i + 1); Serial.print('='); Serial.print(lastKnown[i]); }
+  if (lastFixAxis >= 0) { Serial.print(F(" last_fix=")); Serial.print(axes[lastFixAxis].name); Serial.print(':'); Serial.print(lastFixTurns); }
+  Serial.println();
+  Serial.print(F("HOMING"));
+  for (Axis& axis : axes) {
+    Serial.print(' '); Serial.print(axis.name); Serial.print('=');
+    Serial.print((int32_t)dxl.readControlTableItem(HOMING_OFFSET, axis.id));
+    Serial.print(motorKeptPower(axis.id) ? F("/marked") : F("/unmarked"));
+  }
+  Serial.println();
+}
+
+// TURNFIX <axis> <turns>: moves a released axis' frame by whole motor turns, for repairing a
+// frame that a wrong recovery shifted. Takes effect only with every motor released.
+static void handleTurnFix() {
+  char* name = strtok(nullptr, " ");
+  char* count = strtok(nullptr, " ");
+  Axis* axis = name ? findAxis(name) : nullptr;
+  const long turns = count ? strtol(count, nullptr, 10) : 0;
+  if (!axis || turns == 0 || labs(turns) > 4 || activeMode != MODE_OFF) { Serial.println(F("REFUSE reason=turnfix-args-or-armed")); return; }
+  const int32_t offset = (int32_t)dxl.readControlTableItem(HOMING_OFFSET, axis->id);
+  if (!dxl.writeControlTableItem(HOMING_OFFSET, axis->id, offset + turns * RAW_PER_TURN)) { Serial.println(F("REFUSE reason=turnfix-write-failed")); return; }
+  delay(5);
+  const int32_t now = readRaw(axis->id);
+  markMotor(axis->id);
+  if (now != INT32_MIN) lastKnown[axis - axes] = now;
+  Serial.print(F("TURNFIX axis=")); Serial.print(axis->name);
+  Serial.print(F(" turns=")); Serial.print(turns);
+  Serial.print(F(" now=")); Serial.println(now);
 }
 
 static void armAxis(Axis& axis) {
@@ -695,8 +882,11 @@ static void handleCommand() {
   char* command = strtok(commandBuffer, " ");
   if (!command) { commandLength = 0; return; }
 
-  if (strcmp(command, "STATUS") == 0) printStatus();
+  if (strcmp(command, "D") == 0) { ringDrawMarked = true; lastDrawMarkMs = millis(); } // end of a host tick: safe to draw
+  else if (strcmp(command, "HOST") == 0) {} // keep-alive: a host is reading (see printTelemetry)
+  else if (strcmp(command, "STATUS") == 0) printStatus();
   else if (strcmp(command, "INFO") == 0) printInfo();
+  else if (strcmp(command, "TURNFIX") == 0) handleTurnFix();
   else if (strcmp(command, "OFF") == 0) releaseAll(F("host-off"));
   else if (strcmp(command, "HEARTBEAT") == 0) {
     if (activeMode != MODE_OFF) lastHostMs = millis();
@@ -780,13 +970,24 @@ unsigned long lastTelemetryMs = 0;
 uint8_t telemetryTorque[4] = {0, 0, 0, 0};
 uint8_t telemetryRx = 0;
 
+// The status line goes out only while a host is talking to the board (the app sends HOST every
+// second while connected). With nobody reading the port, its output piles up in the UNO R4 WiFi's
+// USB bridge until the bridge hangs and only a replug brings it back.
+static const unsigned long HOST_LISTENING_MS = 3000;
+
 static void printTelemetry() {
+  if (lastByteMs == 0 || millis() - lastByteMs > HOST_LISTENING_MS) return;
   if (millis() - lastTelemetryMs < TELEMETRY_MS) return;
   lastTelemetryMs = millis();
   if (activeMode != MODE_ALL) {
     syncPresentInfo.is_info_changed = true;
     telemetryRx = dxl.syncRead(&syncPresentInfo);
     for (uint8_t i = 0; i < 4; ++i) telemetryTorque[i] = i < telemetryRx && (int32_t)dxl.readControlTableItem(TORQUE_ENABLE, axes[i].id) == 1;
+    for (uint8_t i = 0; i < telemetryRx; ++i) {
+      int32_t present = syncPresentData[i].presentPosition;
+      if (telemetryTorque[i]) lastKnown[i] = present;
+      else { trackTurns(i, present); syncPresentData[i].presentPosition = present; }
+    }
   }
   Serial.print(F("TEL mode=")); Serial.print(activeMode == MODE_ALL ? F("ALL") : activeMode == MODE_SINGLE ? F("SINGLE") : F("OFF"));
   Serial.print(F(" rx=")); Serial.print(telemetryRx);
@@ -818,6 +1019,7 @@ static void monitorAll() {
     }
   }
   const unsigned long now = millis();
+  for (uint8_t i = 0; i < 4; ++i) lastKnown[i] = syncPresentData[i].presentPosition;
   for (uint8_t i = 0; i < 4; ++i) {
     // Compare with what was actually commanded, not the host frame still being interpolated toward.
     if (labs(syncPresentData[i].presentPosition - streams[i].lastWritten) > axes[i].trackingToleranceRaw) {
@@ -831,7 +1033,10 @@ void setup() {
   // RSTSR1 bit 1 (WDTRF): this start was caused by the watchdog. Clear it for next time.
   resetByWatchdog = (R_SYSTEM->RSTSR1 & 0x02) != 0;
   R_SYSTEM->RSTSR1 = 0;
-  Serial.begin(115200);
+  // 460800 baud between the USB bridge and this chip: at 115200 a tick with a RING line (~300 bytes)
+  // took ~26 of its 33 ms on the wire, leaving ~5 ms around the ring redraw (lines got damaged) and a
+  // nearly full link (the bridge froze under it). Now ~6.5 ms. The app opens the port at the same rate.
+  Serial.begin(460800);
   const unsigned long began = millis();
   while (!Serial && millis() - began < 1500) {}
   dxl.begin(115200);
@@ -839,6 +1044,15 @@ void setup() {
   prepareSyncWrite();
   prepareSyncRead();
   dxl.torqueOff(DXL_BROADCAST_ID);
+  for (uint8_t i = 0; i < 4; ++i) homeRaw[i] = axes[i].goalRaw;
+  loadTurns();
+  // Motors that are already powered get their turn count checked now; any that appear later
+  // are checked by the telemetry reads.
+  for (uint8_t i = 0; i < 4; ++i) {
+    if (!dxl.ping(axes[i].id)) continue;
+    int32_t present = readRaw(axes[i].id);
+    if (present != INT32_MIN) trackTurns(i, present);
+  }
   Wire.begin();
   Wire.setClock(400000);
   Wire.setWireTimeout(I2C_TIMEOUT_US, true);
@@ -867,12 +1081,23 @@ void loop() {
   }
 
   serviceStream();
-  if (ringPending && commandLength == 0 && Serial.available() == 0 && millis() - lastByteMs >= RING_QUIET_MS) {
-    ring.show();
-    ringPending = false;
+  // Eyes go out over I2C only once the burst is in and the line is quiet (see eyesPending).
+  if (eyesPending && commandLength == 0 && Serial.available() == 0 && millis() - lastByteMs >= DRAW_QUIET_MS) {
+    eyeShow(0, pendingEyeRows, pendingEyeDim[0]);
+    eyeShow(1, pendingEyeRows + 8, pendingEyeDim[1]);
+    eyesPending = false;
+  }
+  if (ringDrawMarked && millis() - lastDrawMarkMs > DRAW_LATE_MS) ringDrawMarked = false;
+  // The USB bridge sometimes delivers bytes in clumps; a short silence after the mark confirms the
+  // tick's data is really all in before interrupts go off for the draw.
+  if ((ringDrawMarked || ringPending) && commandLength == 0 && Serial.available() == 0 && millis() - lastByteMs >= DRAW_QUIET_MS) {
+    // Marks keep coming while the ring is lit, but once a glide has settled there is nothing new to draw.
+    if (lightsActive && (ringPending || millis() - ringGlideStartMs <= ringGlideMs + 20)) ringDraw(millis());
+    ringDrawMarked = ringPending = false;
   }
   if (lightsActive && millis() - lastLightMs > LIGHT_WATCHDOG_MS) lightsIdle();
   printTelemetry();
+  if (activeMode == MODE_OFF) maybeSaveTurns();
   if (activeMode == MODE_OFF || millis() - lastMonitorMs < MONITOR_INTERVAL_MS) return;
   lastMonitorMs = millis();
   if (millis() - lastHostMs > (activeMode == MODE_ALL ? TIMELINE_WATCHDOG_MS : WATCHDOG_MS)) { releaseAll(F("watchdog")); return; }

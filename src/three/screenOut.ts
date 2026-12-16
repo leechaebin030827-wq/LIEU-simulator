@@ -5,6 +5,7 @@
  */
 
 import './screenFonts.css';
+import type { ProjectorMinimap } from './projectorMinimap';
 
 /** All screen UI is laid out in real 4K portrait pixels (2160 x 3840); the canvas just renders it at RENDER_SCALE of that. */
 export const DESIGN_W = 2160;
@@ -24,7 +25,7 @@ export const screenOut = (() => {
 /** `cta` = something the rider does (say "Hey LIEU", press start): shown big in the middle of the screen. */
 export type TvCopy = { tag?: string; head: string; sub?: string; cta?: { text: string; sub?: string } };
 export type SceneCaption = { title: string; desc?: string; tv?: TvCopy; idx: number; total: number; age: number; remain: number; prev?: { tv?: TvCopy; title: string; desc?: string } };
-export type ScreenInfo = { title: string; scene?: SceneCaption | null };
+export type ScreenInfo = { title: string; scene?: SceneCaption | null; projector?: ProjectorMinimap | null; preparing?: boolean };
 
 const SANS = '"Google Sans Flex", -apple-system, "Apple SD Gothic Neo", sans-serif';   // Google Sans Flex has no Hangul: those glyphs come from the system Korean sans
 const KR = SANS;
@@ -235,6 +236,57 @@ function drawCta(ctx: CanvasRenderingContext2D, sc: SceneCaption) {
   ctx.restore();
 }
 
+/**
+ * No projector connected: what the projector would show, as a minimap in the top-right corner of
+ * the TV picture, upright. Units: 4K pixels. Drawn last so it sits over the scene card.
+ */
+function drawProjectorMinimap(ctx: CanvasRenderingContext2D, m: ProjectorMinimap) {
+  const W = 820, H = 560, X = DESIGN_W - W - 60, Y = 60, LABEL = 76, R = 28;
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(X, Y, W, H, R);
+  ctx.fillStyle = 'rgba(0,0,0,0.88)'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke();
+  needFont(500, 'Google Sans Flex', '프로젝터 화면 · 미연결 프로젝션 없음');
+  ctx.font = font(500, 40, KR); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('프로젝터 화면 · 미연결', X + 32, Y + LABEL / 2 + 6);
+  const bx = X + 24, by = Y + LABEL, bw = W - 48, bh = H - LABEL - 24;
+  if (m.src) {
+    const k = Math.min(bw / m.w, bh / m.h), dw = m.w * k, dh = m.h * k;
+    ctx.globalAlpha = m.opacity;
+    if (m.brightness !== 1) ctx.filter = `brightness(${m.brightness})`;
+    ctx.drawImage(m.src, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+    ctx.filter = 'none';
+  } else {
+    ctx.font = font(400, 44, KR); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.textAlign = 'center';
+    ctx.fillText('프로젝션 없음', bx + bw / 2, by + bh / 2);
+  }
+  ctx.restore();
+}
+
+/**
+ * Play pressed, robot still gliding to the start pose: the picture dims, with a quiet loading line
+ * and a slow orbiting dot in the middle. Fades in over 0.4 s from when preparing began.
+ */
+let preparingSince = 0;
+function drawPreparing(ctx: CanvasRenderingContext2D) {
+  const now = performance.now();
+  if (!preparingSince) preparingSince = now;
+  const a = easeOut((now - preparingSince) / 400);
+  ctx.save();
+  ctx.fillStyle = `rgba(0,0,0,${0.62 * a})`;
+  ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+  ctx.globalAlpha = a;
+  const cx = DESIGN_W / 2, cy = DESIGN_H / 2 - 80, r = 70, ph = (now / 1400) * Math.PI * 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r, ph, ph + Math.PI * 0.55); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
+  const text = '자리를 잡는 중이에요', sub = '잠시만 기다려 주세요';
+  needFont(500, 'Google Sans Flex', text); needFont(400, 'Google Sans Flex', sub);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = font(500, 96, KR); ctx.fillStyle = '#fff'; ctx.fillText(text, cx, cy + r + 190);
+  ctx.font = font(400, 64, KR); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText(sub, cx, cy + r + 290);
+  ctx.restore();
+}
+
 /** Redraw the finished screen picture from the current source. */
 export function composeScreen(src: CanvasImageSource | null, info: ScreenInfo) {
   const { ctx } = screenOut;
@@ -244,5 +296,7 @@ export function composeScreen(src: CanvasImageSource | null, info: ScreenInfo) {
   ctx.clearRect(0, 0, DESIGN_W, DESIGN_H);
   if (src) ctx.drawImage(src, 0, 0, DESIGN_W, DESIGN_H);
   if (info.scene) { drawSceneCard(ctx, src, info.scene); drawCta(ctx, info.scene); }
+  if (info.projector) drawProjectorMinimap(ctx, info.projector);
+  if (info.preparing) drawPreparing(ctx); else preparingSince = 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }

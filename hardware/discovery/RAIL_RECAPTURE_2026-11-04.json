@@ -1,0 +1,24 @@
+{
+  "schema": "lieu.rail-recapture/v1",
+  "date": "2026-11-04",
+  "source": "Rail pushed by hand (torque off, power kept) to each place by the user. Read over the U2D2, 10 stable samples each.",
+  "previous": { "audienceEnd": -1898, "default": 1177, "monitorEnd": 4638, "homing": -1927 },
+  "capturedAtOldHoming": {
+    "monitorEnd": 5085,
+    "audienceEnd": -1863,
+    "default": 830
+  },
+  "shiftRaw": 347,
+  "applied": {
+    "homing": -1580,
+    "audienceEnd": -1516,
+    "default": 1177,
+    "monitorEnd": 5432,
+    "maxStep": 6948
+  },
+  "notes": [
+    "Only the rail's Homing Offset (address 20, EEPROM) was written, so the new default reads 1177. Yaw, tilt and body were not touched; tools/record_zero.ps1 was not used because it re-records all four motors.",
+    "Read back after the write: present 1177, homing -1580, torque 0, kept-power mark intact.",
+    "SAFE_RAW.rail in src/runtime/hardwareMap.ts, the RAIL row in src/runtime/dxlController.ts and public/zero-reference.json were updated."
+  ]
+}

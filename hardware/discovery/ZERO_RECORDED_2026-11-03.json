@@ -1,0 +1,30 @@
+{
+  "schema": "lieu.zero-recorded/v1",
+  "date": "2026-11-03",
+  "source": "User placed the robot at the front 0 pose by hand (torque off). Each motor's Homing Offset (address 20, motor EEPROM) was set so that pose reads exactly the SAFE_RAW centers in src/runtime/hardwareMap.ts. Written over the U2D2 (COM4).",
+  "why": "Yaw had been shifted by whole turns (Homing Offset reached -20480 = 5 turns) by turn recovery anchored on a stale browser-saved position; the timeline then drove Yaw across that error at full speed. The controller now anchors turn recovery on the 0 pose only.",
+  "axes": {
+    "yaw":  { "id": 1, "readBefore": -2017, "homingBefore": -20480, "homingAfter": -17140, "readsNow": 1323 },
+    "tilt": { "id": 2, "readBefore": 2050,  "homingBefore": 0,      "homingAfter": -12,    "readsNow": 2038 },
+    "body": { "id": 3, "readBefore": -1698, "homingBefore": -4096,  "homingAfter": -4095,  "readsNow": -1697 },
+    "rail": { "id": 4, "readBefore": 335,   "homingBefore": -8192,  "homingAfter": -8192,  "readsNow": 335 }
+  },
+  "rerecorded": {
+    "source": "Later on 2026-11-03 the user set the robot to the default 0 pose again by hand and asked to record it. Rail read -7384 (about two motor turns off, most likely a lost turn count) and was set back to 335.",
+    "axes": {
+      "yaw":  { "readBefore": 1323,  "homingAfter": -17140, "readsNow": 1323 },
+      "tilt": { "readBefore": 2040,  "homingAfter": -14,    "readsNow": 2038 },
+      "body": { "readBefore": -1691, "homingAfter": -4101,  "readsNow": -1697 },
+      "rail": { "readBefore": -7384, "homingAfter": -473,   "readsNow": 335 }
+    }
+  },
+  "rerecordedAfterRailOverrun": {
+    "source": "Later on 2026-11-03 the old app code (still open in Chrome) guessed Yaw and Rail turn counts from the 0 pose while the rail was parked at its monitor end, shifting both by two turns (Homing Offset yaw -25332, rail -8665); the rail was then driven past its monitor-side end. Robot placed at the 0 pose by hand and re-recorded.",
+    "homingAfter": { "yaw": -25346, "tilt": 25, "body": -3870, "rail": -1118 },
+    "guard": "Since then the app never guesses: a motor that lost power, or whose Homing Offset differs from public/zero-reference.json, blocks arming until an operator confirms the 0 pose; the 0 is also checked after every show (ZERO_CHECK)."
+  },
+  "notes": [
+    "After a motor power cycle the motor counts only within one turn; the controller restores whole turns assuming the robot is within half a motor turn of the 0 pose (Yaw ~53 deg, Body ~51 deg). The robot parks at the 0 pose when playback stops.",
+    "If the robot is ever off by whole turns again: torque off, place it at the 0 pose by hand, and re-record the Homing Offsets the same way."
+  ]
+}

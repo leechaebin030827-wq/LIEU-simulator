@@ -69,7 +69,9 @@ export function Viewport() {
   const setView = useStore((s) => s.setView);
   const seq = useStore((s) => s.seq);
   const live = useStore((s) => Object.keys(s.live).length > 0);
-  const playing = useStore((s) => s.playing);
+  // Preparing (robot gliding to the start pose) counts as hardware playback here: the monitor
+  // picture, with its loading indicator, is then redrawn on its own 30 Hz timer.
+  const playing = useStore((s) => s.playing || s.preparing);
   const hardwareConnected = useSyncExternalStore(subscribeHw, () => getHwStatus().connected, () => false);
   const hardwareOutputs = useSyncExternalStore(subscribeHardwareOutputs, hardwareOutputsEnabled, () => false);
   const hardwarePlaying = hardwareConnected && hardwareOutputs && playing;

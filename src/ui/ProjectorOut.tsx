@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { fullscreenOutput, PROJ_CHANNEL, type ProjMsg } from '../runtime/projectorOut';
+import { fullscreenOutput, PROJ_CHANNEL, PROJ_FULLSCREEN_MSG, type ProjMsg } from '../runtime/projectorOut';
 import { startOutputReporter } from '../runtime/outputStatus';
 
 /** Fullscreen projector picture: black everywhere the real projector must stay dark, the clip's graphic where it should light. */
 function ProjectorView({ m, hint, onToggleFs }: { m: ProjMsg | null; hint: boolean; onToggleFs: () => void }) {
   const vid = useRef<HTMLVideoElement>(null);
-  // Physical projector is mounted 90° counter-clockwise from the previous
-  // front orientation. R still permits installation-day adjustment.
-  const [fix, setFix] = useState<{ rot: number; mirror: boolean }>(() => { try { return { rot: -90, mirror: false, ...JSON.parse(localStorage.getItem('lieu.projfix4') ?? '{}') }; } catch { return { rot: -90, mirror: false }; } });
-  useEffect(() => { try { localStorage.setItem('lieu.projfix4', JSON.stringify(fix)); } catch { /* storage unavailable */ } }, [fix]);
+  // Physical projector mounting: 90° clockwise (turned 180° from the earlier
+  // -90° on 2026-11-02, which showed upside down). A setting saved under the old
+  // key is carried over turned by 180°. R still permits installation-day adjustment.
+  const [fix, setFix] = useState<{ rot: number; mirror: boolean }>(() => {
+    try {
+      const saved = localStorage.getItem('lieu.projfix5');
+      if (saved) return { rot: 90, mirror: false, ...JSON.parse(saved) };
+      const old = { rot: -90, mirror: false, ...JSON.parse(localStorage.getItem('lieu.projfix4') ?? '{}') };
+      return { ...old, rot: (old.rot + 180) % 360 };
+    } catch { return { rot: 90, mirror: false }; }
+  });
+  useEffect(() => { try { localStorage.setItem('lieu.projfix5', JSON.stringify(fix)); } catch { /* storage unavailable */ } }, [fix]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'f' || e.key === 'F') onToggleFs();
@@ -27,7 +35,8 @@ function ProjectorView({ m, hint, onToggleFs }: { m: ProjMsg | null; hint: boole
   }, [m]);
   const style: React.CSSProperties = m ? {
     maxWidth: '100%', maxHeight: '100%', objectFit: 'contain',
-    opacity: Math.min(1, m.opacity), filter: `brightness(${Math.min(2, m.brightness)})`,
+    // Clip fades arrive as ~10 opacity updates a second: ease between them.
+    opacity: Math.min(1, m.opacity), transition: 'opacity 120ms linear', filter: `brightness(${Math.min(2, m.brightness)})`,
     transform: `rotate(${m.rotationDeg}deg) scale(${m.scale})`,
   } : {};
   const quarterTurn = Math.abs(fix.rot % 180) === 90;
@@ -39,7 +48,7 @@ function ProjectorView({ m, hint, onToggleFs }: { m: ProjMsg | null; hint: boole
       </div>
       {hint && <div style={{ position: 'absolute', bottom: 18, left: 0, right: 0, textAlign: 'center', color: '#aaa', font: '14px system-ui' }}>
         {!m?.url && <div style={{ marginBottom: 8, color: '#fff' }}>현재 타임라인 구간에는 프로젝션이 없습니다 — 재생하면 지정 장면에서 자동 표시됩니다</div>}
-        프로젝터 출력 · 클릭하면 전체화면 · 기본 방향 반시계 90° · R 90° 회전 · M 좌우반전
+        프로젝터 출력 · 클릭하면 전체화면 · 기본 방향 시계 90° · R 90° 회전 · M 좌우반전
       </div>}
     </div>
   );
@@ -88,9 +97,15 @@ export function ProjectorOut() {
     document.addEventListener('fullscreenchange', changed);
     window.addEventListener('focus', releaseFocus);
     if (document.hasFocus()) releaseFocus();
+    // The editor delegates its click/key gesture here, so fullscreen happens without touching this window.
+    const delegated = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.data !== PROJ_FULLSCREEN_MSG || document.fullscreenElement) return;
+      void fullscreenOutput(0).catch(() => undefined);
+    };
+    window.addEventListener('message', delegated);
     const enter = (e: Event) => { if ((e as KeyboardEvent).key?.toLowerCase() === 'f') return; if (!document.fullscreenElement) void fullscreenOutput(0).catch(() => setFsError('이 창을 프로젝터 화면으로 옮긴 뒤 버튼을 다시 눌러주세요.')); };
     window.addEventListener('pointerdown', enter, { once: true }); window.addEventListener('keydown', enter, { once: true });
-    return () => { document.removeEventListener('fullscreenchange', changed); window.removeEventListener('focus', releaseFocus); window.removeEventListener('pointerdown', enter); window.removeEventListener('keydown', enter); };
+    return () => { window.removeEventListener('message', delegated); document.removeEventListener('fullscreenchange', changed); window.removeEventListener('focus', releaseFocus); window.removeEventListener('pointerdown', enter); window.removeEventListener('keydown', enter); };
   }, []);
   // Report what the projector actually shows (frames presented per second, the clip, dropped video frames).
   const latest = useRef<ProjMsg | null>(null);
@@ -115,8 +130,8 @@ export function ProjectorOut() {
   return <div style={{ position: 'fixed', inset: 0 }}>
     <ProjectorView m={m} hint={hint} onToggleFs={() => void toggleFs()} />
     {!isFullscreen && <div style={{ position: 'absolute', top: 18, right: 18, zIndex: 2, display: 'grid', justifyItems: 'end', gap: 8 }}>
-      <button onClick={(e) => { e.stopPropagation(); void toggleFs(); }} style={{ padding: '14px 20px', border: '1px solid rgba(255,255,255,.4)', borderRadius: 5, background: 'rgba(0,0,0,.72)', color: '#fff', font: '600 16px system-ui', cursor: 'pointer' }}>프로젝터로 보내기 · 전체화면</button>
-      {fsError && <div style={{ maxWidth: 360, padding: '9px 12px', borderRadius: 4, background: 'rgba(0,0,0,.78)', color: '#fff', font: '13px system-ui' }}>{fsError}</div>}
+      <button onClick={(e) => { e.stopPropagation(); void toggleFs(); }} style={{ padding: '14px 20px', border: '1px solid rgba(255,255,255,.4)', borderRadius: 12, background: 'rgba(0,0,0,.72)', color: '#fff', font: '600 16px system-ui', cursor: 'pointer' }}>프로젝터로 보내기 · 전체화면</button>
+      {fsError && <div style={{ maxWidth: 360, padding: '9px 12px', borderRadius: 8, background: 'rgba(0,0,0,.78)', color: '#fff', font: '13px system-ui' }}>{fsError}</div>}
     </div>}
   </div>;
 }

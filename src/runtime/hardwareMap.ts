@@ -3,11 +3,30 @@ import type { SafeAxis } from './hardware';
 
 export type SafeRawFrame = Record<SafeAxis, number>;
 
+/**
+ * Default pose (center) re-captured from the motors' present positions on 2026-11-02 (torque off,
+ * robot placed at its default pose); each min/max moved by the same amount so the travel around
+ * the default is unchanged. Previous: yaw 1692, tilt 2055, body 2184, rail 242.
+ * Rail re-captured again later on 2026-11-02, holding the rail at each place: all the way toward
+ * the audience -1282 (railX -0.14 m), default 335 (-0.12 m), all the way toward the monitor 6396
+ * (-0.04 m). Previous: -2528 / 236 / 4107.
+ * Rail re-captured on 2026-11-03 after the 0 pose was recorded in the motors' Homing Offsets
+ * (hardware/discovery/RAIL_RECAPTURE_2026-11-03.json): audience end -1089, default 1177, monitor
+ * end 5447. Previous: -1282 / 335 / 6396.
+ * 0 pose re-recorded on 2026-11-03 19:03 (hardware/discovery/ZERO_RERECORD_2026-11-03_1903.json):
+ * the robot's pose at that moment now reads the centers. Yaw/tilt/body travel moves with the 0;
+ * the rail's hard stops stayed put, so they read 809 raw lower: -1898 / 4638 (previous -1089 / 5447).
+ * Rail re-captured on 2026-11-04, holding the rail at each place (hardware/discovery/RAIL_RECAPTURE_2026-11-04.json):
+ * its Homing Offset moved so the new default reads 1177; the ends now read -1516 / 5432 (previous -1898 / 4638).
+ * Those ends are the rail's hard stops, so the timeline's railX range (-0.14..-0.04 m) maps 260 raw
+ * (~4 mm) inside them: parking the rail at -0.04 m used to press into the monitor-side stop. The controller's safety window (dxlController.ts) stays at the recorded ends.
+ */
+export const RAIL_END_MARGIN_RAW = 260;
 export const SAFE_RAW = {
-  yaw: { min: -3362, center: 1692, max: 8543 },
-  tilt: { min: 1829, center: 2055, max: 2248 },
-  body: { min: -5073, center: 2184, max: 9312 },
-  rail: { min: -2522, center: 242, max: 4113 },
+  yaw: { min: -3731, center: 1323, max: 8174 },
+  tilt: { min: 1812, center: 2038, max: 2231 },
+  body: { min: -8954, center: -1697, max: 5431 },
+  rail: { min: -1516 + RAIL_END_MARGIN_RAW, center: 1177, max: 5432 - RAIL_END_MARGIN_RAW },
 } as const;
 
 /**

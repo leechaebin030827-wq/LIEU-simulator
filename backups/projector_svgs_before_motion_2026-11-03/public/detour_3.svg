@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- step 3: rerouted, keep going straight past the closed alley -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <defs><clipPath id="bar"><rect x="740" y="592" width="56" height="136"/></clipPath></defs>
+  <!-- road, with the alley opening on the right -->
+  <g stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 1000L440 420"/>
+    <path d="M844 1000L719 720H1024M665 600L584 420M665 600H1024"/>
+  </g>
+  <!-- closed alley -->
+  <g clip-path="url(#bar)"><rect x="740" y="592" width="56" height="136" fill="#fff"/><path d="M720 640l96-56M720 690l96-56M720 740l96-56M720 790l96-56" stroke="#000" stroke-width="16"/></g>
+  <!-- new route: straight ahead, black chevrons on the white band -->
+  <path d="M470 1000L494 470H530L554 1000Z" fill="#fff"/>
+  <path d="M470 482L512 404L554 482Z" fill="#fff"/>
+  <g stroke="#000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M490 924L512 902L534 924" stroke-width="14"/>
+    <path d="M492 794L512 774L532 794" stroke-width="12"/>
+    <path d="M495 668L512 651L529 668" stroke-width="10"/>
+    <path d="M498 556L512 542L526 556" stroke-width="8"/>
+  </g>
+  <!-- info -->
+  <g transform="translate(150 170)" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 76V-60"/><path d="M-42 -20L0 -66L42 -20"/>
+  </g>
+  <g fill="#fff" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Arial, sans-serif" font-weight="800">
+    <text x="280" y="200" font-size="140">직진</text>
+    <text x="284" y="296" font-size="64">경로 재탐색 완료</text>
+  </g>
+</svg>

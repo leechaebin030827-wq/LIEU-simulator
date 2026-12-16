@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- step 2: the alley is closed by roadworks, the right turn is cancelled -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <defs><clipPath id="bar"><rect x="740" y="592" width="56" height="136"/></clipPath></defs>
+  <!-- road, with the alley opening on the right -->
+  <g stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 1000L440 420"/>
+    <path d="M844 1000L719 720H1024M665 600L584 420M665 600H1024"/>
+  </g>
+  <!-- barrier across the alley entrance -->
+  <g clip-path="url(#bar)"><rect x="740" y="592" width="56" height="136" fill="#fff"/><path d="M720 640l96-56M720 690l96-56M720 740l96-56M720 790l96-56" stroke="#000" stroke-width="16"/></g>
+  <!-- cancelled turn: dotted, ends in a cross before the barrier -->
+  <path d="M512 1000V715Q512 660 567 660H630" stroke="#fff" stroke-width="26" stroke-dasharray="0 52" stroke-linecap="round" fill="none"/>
+  <path d="M656 626L712 682M712 626L656 682" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <!-- info -->
+  <g transform="translate(150 176)" fill="none" stroke="#fff" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 -74L72 50H-72Z"/><path d="M0 -26V8"/>
+  </g>
+  <circle cx="150" cy="208" r="11" fill="#fff"/>
+  <g fill="#fff" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Arial, sans-serif" font-weight="800">
+    <text x="280" y="200" font-size="130">진입 불가</text>
+    <text x="284" y="296" font-size="64">골목 공사 중</text>
+  </g>
+</svg>

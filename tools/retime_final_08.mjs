@@ -27,8 +27,37 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const SOURCE = 'examples/_backup_08_exhibition_final_before_motion_v42.lieu.json';
 const FILES = ['examples/08_exhibition_final.lieu.json', 'public/examples/08_exhibition_final.lieu.json'];
-const MARKER = '[MOTION_V53]';
+// Bump together with the check in src/App.tsx whenever this script changes the scenario: an editor
+// whose autosave carries an older marker reloads the preset, otherwise it keeps restoring the old copy.
+const MARKER = '[MOTION_V80]';
 const PREFIX = { railX: 'rail', bodyYaw: 'body', yawY: 'yaw', tiltZ: 'tilt' };
+
+// Night aegyo is danced to "Love is Gonna Save Us" (bgm_night_dance.mp3, 132 BPM house). The song
+// fades in over 2 s and the fade ends with song time 51.0 s at the night switch (63 s); the bass
+// drops out from ~50 s and the drop's first big kick hits at 51.777 s (measured on the kick drum,
+// 132 BPM grid), so the drop - and beat 0 of the dance - lands at NIGHT_BEAT_FROM = 63.777 s. Every night time below is a beat number b
+// (NB(b) seconds), so moves, winks, hearts, lights and projections land on the kicks. The whole
+// dance runs inside the song's drop section. What the song does there (measured per beat): a kick
+// on every beat, clap + hat on the odd beats (the backbeat, "2" and "4" of each bar), hats and a
+// pumping bass synth on every off-beat; the claps get brighter from beat 16 and the lead synth comes
+// in at beat 32 (16-beat phrases); before the drop the bass is silent from ~50 s. The dance:
+//   beat -1      breath in    the head lifts a little in the silence before the drop
+//   beats  0-8   drop groove  nods on the claps (deeper on the backbeat), looks left/right every 2 beats
+//   beats  8-16  body roll    the body sways wide over each bar, the head a little against it; a wink
+//   beats 16-23  heartbeat    centred, heart eyes beating on every beat, a heartbeat nod on the claps
+//   beats 23-34  slow turn    one graceful full turn from a one-beat pickup, read through the face like
+//                             the joy spin: the head lifts, turns right and fades past the side, swings
+//                             back unseen (4.5 beats, the body under its 100 deg/s) and comes back in from
+//                             the left exactly on beat 32 as the lead synth comes in, stopping at the front
+//   beats 34-40  finale       a nod into a bow with a wink on the bar, up to the front with the eyes open
+// The rail stays where it is (toward the monitor) the whole time.
+const SONG_BEAT = 60 / 132;
+const NIGHT_BEAT_FROM = 63.777;
+const NB = (b) => +(NIGHT_BEAT_FROM + b * SONG_BEAT).toFixed(3);
+const beatKeys = (keys) => keys.map(([b, ...rest]) => [NB(b), ...rest]);
+// Slow turn: heading (body + yaw) per beat, body two thirds and yaw one third as in the joy spin.
+// Face out at beat 25.5 (heading 90, still turning), hidden swing 26.5 -> 31, face back at 32.
+const NIGHT_TURN = [[23, 0], [25.5, 90], [26.5, 100], [31, -100], [32, -90], [34.5, 0]];
 
 // [channel, fromSec, toSec, keys]: keys strictly inside (from, to) are replaced.
 // Keys whose id ends in _wob are wobble, not nods.
@@ -41,26 +70,37 @@ const MOTION = [
   ['yawY', 14.2, 23.5, [[15.6, 30], [16.15, 40], [18.65, -40], [19.2, -30], [20.7, 0]]],
   ['bodyYaw', 14.2, 23.5, [[15.6, 60], [16.15, 80], [18.65, -80], [19.2, -60], [20.7, 0]]],
   // Waddle: one rock every 0.84 s from the release to the settle, never levelling - also while
-  // the face is away, so the hidden swing never shows as a "level off and re-seat".
-  ['tiltZ', 14.2, 23.5, [...[-10, 13, -15, 15, -15, 15, -15, 12, -8, 4].map((v, k) => [+(14.62 + 0.84 * k).toFixed(2), v]), [22.8, 0]]
+  // the face is away, so the hidden swing never shows as a "level off and re-seat". Peaks at
+  // +/-12 deg (+/-15 read too big).
+  ['tiltZ', 14.2, 23.5, [...[-10, 12, -12, 12, -12, 12, -12, 12, -8, 4].map((v, k) => [+(14.62 + 0.84 * k).toFixed(2), v]), [22.8, 0]]
     .map(([t, v]) => [t, v, 'wob'])],
   // Greeting nod comes up straight into a look up-left ("nice weather today").
   ['yawY', 23.5, 38.4, [[28.6, 0], [29.9, -35], [31.7, -35], [33.1, 0]]],
   ['bodyYaw', 24.95, 38.4, [[28.6, 0], [29.9, -10], [31.7, -10], [33.1, 0]]],
   ['tiltZ', 28.33, 38.4, [[29.9, 12], [31.7, 12], [33.1, 0], [33.6, 4], [34.2, 0]]],
-  // Night aegyo (63-79.5 s), as if it put on an upbeat song (~120 BPM, a beat = 0.5 s): once it is
-  // night the head drops as low as it goes (-15 deg) and stays there, shyly looking left and right
-  // every bar with a small bob on each beat (never above -11), a slower heartbeat bob with the heart
-  // eyes, then home to the front. Dance tilt keys are tagged so they stay bobs.
-  ['yawY', 63, 79.5, [[63.5, 0], [64.5, -12], [65.5, 12], [66.5, -12], [67.5, 12], [68.5, -12], [69.5, 12], [70.2, 0],
-    [71.2, -6], [72.2, 6], [73, 0], [73.5, -12], [74.5, 12], [75.5, -12], [76.5, 12], [77.5, -12], [78.4, 5], [79.2, 0]]],
-  ['bodyYaw', 63, 79.5, [[63.5, 0], [64.5, -8], [65.5, 8], [66.5, -8], [67.5, 8], [68.5, -8], [69.5, 8], [70.2, 0],
-    [71.2, -4], [72.2, 4], [73, 0], [73.5, -8], [74.5, 8], [75.5, -8], [76.5, 8], [77.5, -8], [78.4, 3], [79.2, 0]]],
-  ['tiltZ', 63, 79.5, [[64.2, -15], ...[64.5, 65.5, 66.5, 67.5, 68.5, 69.5].flatMap((t) => [[t, -15], [t + 0.5, -11]]),
-    ...[70.45, 71.35, 72.25].flatMap((t) => [[t, -15], [t + 0.45, -12]]),
-    ...[73.5, 74.5, 75.5, 76.5, 77.5].flatMap((t) => [[t, -15], [t + 0.5, -11]]), [79.3, 0]].map(([t, v]) => [t, v, 'wob'])],
+  // Night aegyo (see NB / NIGHT_TURN above). Dance tilt keys are tagged so they stay bobs.
+  // Drop groove looks left/right every 2 beats; in the body roll the body swings wide over each bar
+  // with the head turned a little against it (heading +/-10); centred for the hearts; the turn; front.
+  ['yawY', 63, 82.24, beatKeys([[0, 0], [2, -15], [4, 15], [6, -15], [8, 0],
+    [10, -10], [14, 10], [16, 0],
+    ...NIGHT_TURN.map(([b, h]) => [b, +(h / 3).toFixed(2)]), [38.6, 0]])],
+  ['bodyYaw', 63, 82.24, beatKeys([[0, 0], [2, -10], [4, 10], [6, -10], [8, 0],
+    [10, 20], [14, -20], [16, 0],
+    ...NIGHT_TURN.map(([b, h]) => [b, +((2 * h) / 3).toFixed(2)]), [38.6, 0]])],
+  // Nods: lighter on the kick-only beats, deeper on the claps; the phrase's last clap goes all the way.
+  ['tiltZ', 63, 82.24, beatKeys([[-1, 3],                                      // breath in before the drop
+    ...Array.from({ length: 15 }, (_, b) => [b, b % 2 ? -13 : -6]), [15, -15], // drop groove + body roll
+    ...[16, 18, 20].flatMap((b) => [[b, -9], [b + 1, -15]]), [22, -9],         // heartbeat on the claps
+    [24.5, -5], [32.5, -5],                                                     // head lifted through the turn
+    [35, -13], [36, -15], [37.2, -15], [38.6, 0]]).map(([t, v]) => [t, v, 'wob'])], // nod on the clap, bow, up
   // Positive railX moves toward the monitor; -0.04 m is the calibrated end of travel.
   ['railX', 40.2, 47, [[43, -0.04], [43.9, -0.04]]],
+  // Greeting bow: from the breath straight down into the bow (no stop at -3 deg on the way).
+  ['tiltZ', 25.82, 27.37, []],
+  // Back home (rail -0.12 m, yaw 90) only once the video is over (82.24 s), in one move each,
+  // and home well before the loop starts again (92.24 s).
+  ['railX', 72, 92.24, [[82.24, -0.04], [90, -0.12]]],
+  ['yawY', 82.24, 92.24, [[90, 90]]],
 ];
 
 // Eyes (both sides), replaced strictly inside the windows.
@@ -85,43 +125,152 @@ const EYES = [
   [27.83, 38.39, [
     [29, 'upLeft'], ...blink(31, 'upLeft'), [32.6, 'open'], [33.2, 'smile'], [34.8, 'open'], ...blink(36.5, 'open'),
   ]],
-  // Night aegyo: smiling, a wink each verse, beating heart eyes while it looks down.
-  [62.9, 79.49, [
-    [63, 'smile'], [66, 'winkLeft'], [66.3, 'smile'],
-    ...[70, 70.45, 70.9, 71.35, 71.8, 72.25, 72.7].map((t, i) => [t, i % 2 ? 'heartSmall' : 'heart']),
-    [73, 'smile'], [76, 'winkLeft'], [76.3, 'smile'],
-  ]],
+  // Night aegyo: eyes wide in the silence, a smile on the drop, a wink on a bar, hearts beating on
+  // every beat, smiling into the turn, wide open as the face comes back with the lead synth, a wink on
+  // the bow, eyes open again as it settles at the front.
+  [62.9, 82.2, [[63, 'open'], ...beatKeys([
+    [0, 'smile'], [12, 'winkLeft'], [12.7, 'smile'],
+    ...[16, 17, 18, 19, 20, 21, 22].map((b, i) => [b, i % 2 ? 'heartSmall' : 'heart']),
+    [23, 'smile'], [32, 'open'], [33, 'smile'], [36, 'winkLeft'], [36.8, 'smile'], [38.6, 'open'],
+  ])]],
 ];
 // Eye intensity inside (from, to): the face fades as it passes the right side
-// and comes back as it reaches the left side.
-const INTENSITY = [[13.76, 23.49, [[15.35, 0.9], [15.6, 0], [18.95, 0], [19.2, 0.9]]]];
+// and comes back as it reaches the left side (joy spin, then the night turn).
+const INTENSITY = [
+  [13.76, 23.49, [[15.35, 0.9], [15.6, 0], [18.95, 0], [19.2, 0.9]]],
+  [NB(23), NB(34.5), beatKeys([[25.2, 0.88], [25.5, 0], [31.7, 0], [32, 0.88]])],
+];
 
+// The one orange of the scenario (spin spots, construction, detour): a red-leaning orange. The
+// LEDs' green is far brighter than their red, so green stays at about a seventh of red with no
+// blue or white; more reads yellow.
+const ORANGE = [255, 35, 0, 0];
 // Ring layers on top of the existing scene colours (appended so scene lookups keep their order).
 const fx = (id, type, fromSec, toSec, params) => ({ id, type, fromSec, toSec, seed: 1, priority: 1, blend: 'max', params });
-const RING = [
-  // Two warm spots fixed on the ring, only while the face is visible: they show the turn, and are
-  // gone during the hidden swing so nothing on the donut is seen turning back.
-  ...[[14.2, 15.6, 'out'], [18.95, 20.7, 'in']].flatMap(([from, to, tag]) => [0, 12].map((phase, k) =>
-    fx(`fx_spin_spot_${tag}_${k}`, 'chase', from, to, { color: [255, 200, 80, 40], speedHz: 0, width: 4, direction: 1, phase }))),
-  fx('fx_weather_sun', 'breathe', 29.9, 34.6, { color: [255, 170, 40, 30], speedHz: 0.3 }),
-];
-// Night dance lighting (replaces every ring effect that starts in 63-79.5 s): a soft
-// light-pink breath under everything, pink/lavender waves while it dances, a heartbeat
-// pulse for the heart eyes, and twinkles in the last verse.
+// Joy spin light. The ring turns with the head, so a light fixed on it would be seen swinging back
+// with the head during the hidden swing. These two comets are locked to the room instead
+// (worldLock) and only ever flow the way the spin goes: with the head while the face is out,
+// on around while the head swings back unseen, and with it again as the face comes back from the
+// left, then they slow down and fade as the waddle settles. The flow (`SPIN_FLOW`, degrees the way
+// the heading turns) leads the head a little so the light seems to pull the spin; it never stops
+// or reverses (Hermite keys carry the speed through). Warm white heads with rose tails that melt
+// into the purple underneath. The hidden swing moves the light ~13 LEDs/s against the ring, which
+// the firmware's 10 Hz glide still blends smoothly because the tail is a long soft gradient.
+const SPIN_FLOW = [[14.2, 0], [15.6, 120], [16.15, 170], [17.4, 270], [18.65, 370], [19.2, 415], [20.7, 520], [21.8, 575], [22.9, 590]];
+const SPIN_COMET = {
+  id: 'fx_spin_comet', type: 'comet', fromSec: 14.2, toSec: 23.2, seed: 1, priority: 1, blend: 'replace',
+  params: { color: [255, 120, 50, 190], colorB: [255, 35, 90, 10], count: 2, tail: 8, lead: 1.5, tailCurve: 1.6, direction: -1, speedHz: 0, worldLock: true },
+  // LED i sits at -15*i deg, so turning the heading way is towards lower indices.
+  parameterTracks: { pos: { kind: 'numeric', keys: SPIN_FLOW.map(([tSec, deg], i) => ({ id: `comet_pos_${i}`, tSec, value: +(-deg / 15).toFixed(4), interpolationToNext: 'smoothstep' })) } },
+};
+const RING = [SPIN_COMET];
+// Base colour: purple, started from the lavender the ring showed during the weather and pushed
+// further towards purple (less green, less white, which wash it out on the real LEDs), in the
+// two brightness tiers the blue had. The weather itself turns the ring a light sky blue (a scene
+// of its own, cross-fading in and out).
+const LAVENDER = { bright: [180, 90, 255, 16], dim: [140, 70, 200, 12] };
+const BASE_TIER = {
+  fx_welcome: 'bright', fx_loop_reset: 'bright', fx_depart: 'bright', fx_single_breath: 'bright', fx_greeting_hold: 'bright',
+  fx_cruise_base: 'dim', fx_resume: 'dim', fx_night_return: 'dim',
+};
+// The sky blue ends with the smile after the look up-left, then the ring rests in the cruise
+// purple for a moment before the construction lights come in.
+const WEATHER_SKY = { from: 29.9, to: 32.8, color: [90, 185, 235, 30] };
+const FULL_WHITE = [255, 255, 255, 255];
+// Construction starts a little after the site comes into view in the video (~33.5 s, barriers +
+// excavator ahead), as if Lieu notices it, after a short rest in purple once the weather is over.
+// First an orange band (about three LEDs full, soft edges) runs two laps over full white, like
+// loading; then the whole ring breathes
+// slowly between orange and full white (the huge wavelength makes every LED the same, so the wave
+// only moves in time), starting from white so the lap's end blends into it. The detour after it
+// lights plain orange and cross-fades back to the base purple. The two laps end and the breathing
+// starts right as the car stops (38.4 s).
+const CONSTRUCTION_SEEN = 35.3;
+const CONSTRUCTION_LOAD_SEC = 3.2;
+const CONSTRUCTION_LOAD_LAPS = 2;
+const CONSTRUCTION_BREATHE = +(CONSTRUCTION_SEEN + CONSTRUCTION_LOAD_SEC).toFixed(2);
+const CONSTRUCTION_LOAD = {
+  id: 'fx_construction_load', type: 'chase', fromSec: CONSTRUCTION_SEEN, toSec: CONSTRUCTION_BREATHE,
+  params: { color: ORANGE, colorB: FULL_WHITE, speedHz: CONSTRUCTION_LOAD_LAPS / CONSTRUCTION_LOAD_SEC, core: 1, width: 3, direction: 1 },
+};
+const CONSTRUCTION_BEACON = { type: 'wave', fromSec: CONSTRUCTION_BREATHE,
+  // Full white outshines orange: even a little white in the blend already reads as white, so a
+  // balanced breath looks mostly white. sharpness + bias hold pure orange (white channel under
+  // ~10%) for ~62% of each 2.9 s breath (~1.8 s), ease over ~0.33 s each way, and keep white for
+  // only ~15% (~0.4 s).
+  params: { color: ORANGE, colorB: FULL_WHITE, speedHz: 0.35, width: 1e6, direction: 1, phase: -Math.PI / 2, sharpness: 2.677, bias: 0.8926 } };
+const DETOUR = { type: 'solid', params: { color: ORANGE } };
+const SHORT_FADES = {
+  fx_spin_comet: { fadeInSec: 0.5, fadeOutSec: 0.9 },
+  // Night: hits start sharp (no fade in) on their beat; washes ease in and out.
+  fx_night_drop_flash: { fadeInSec: 0, fadeOutSec: 0.45 }, fx_night_reveal_flash: { fadeInSec: 0, fadeOutSec: 0.4 },
+  fx_night_kick: { fadeInSec: 0, fadeOutSec: 0.3 }, fx_night_clap: { fadeInSec: 0, fadeOutSec: 0.3 }, fx_night_kick_lead: { fadeInSec: 0, fadeOutSec: 0.3 },
+  fx_night_hats: { fadeInSec: 0.3, fadeOutSec: 0.4 }, fx_night_roll: { fadeInSec: 0.6, fadeOutSec: 0.4 }, fx_night_heartbeat: { fadeInSec: 0.15, fadeOutSec: 0.3 },
+  fx_night_turn_comet: { fadeInSec: 0.4, fadeOutSec: 0.8 }, fx_night_turn_twinkle: { fadeInSec: 0.5, fadeOutSec: 0.3 },
+  fx_night_reveal_sparkle: { fadeInSec: 0, fadeOutSec: 0.6 }, fx_night_lead_pink: { fadeInSec: 0.3, fadeOutSec: 0.8 }, fx_night_lead_aqua: { fadeInSec: 0.3, fadeOutSec: 0.8 },
+  fx_night_bow_glow: { fadeInSec: 0.4, fadeOutSec: 0.8 }, fx_night_twinkle: { fadeInSec: 0.5, fadeOutSec: 0.8 },
+  // The loading lap snaps in (0.15 s) right on the caution hit, so the sound lands as the orange
+  // starts going round rather than somewhere in a slow fade.
+  fx_weather_sky: { fadeOutSec: 0.8 }, fx_cruise_base_mid: { fadeInSec: 0.8, fadeOutSec: 0.15 }, fx_construction_load: { fadeInSec: 0.15, fadeOutSec: 0.6 }, fx_construction: { fadeInSec: 0.6 },
+};
+// Night dance lighting (replaces every ring effect that starts in 63-79.5 s, including the old
+// purple night return: the night look lasts until the video ends): a soft light-pink breath under
+// everything, pink/lavender waves in the shy sway, a heartbeat pulse with the heart eyes, during
+// the turn two pastel comets locked to the room flowing one way round (like the joy spin's light),
+// and waves with twinkles in the finale. Breaths, waves and the heartbeat follow the song's beat (a
+// breath or wave lap every 4 beats, a heartbeat every 2).
 const NIGHT = { from: 63, to: 79.5 };
-const night = (id, type, fromSec, toSec, params, priority = 1) => ({ ...fx(id, type, fromSec, toSec, params), priority });
+const BEATS_HZ = (beats) => +(1 / (beats * SONG_BEAT)).toFixed(4);
+const night = (id, type, fromBeat, toBeat, params, priority = 1) => ({ ...fx(id, type, NB(fromBeat), NB(toBeat), params), priority });
+// Comet flow during the turn, degrees the way the heading turns: leads the head while the face is
+// out, keeps going while it swings back unseen, comes round with it again and eases to a stop.
+// Night lighting, designed on the song like the dance (the robot's ring gets ~10 frames a second and
+// glides between them, so every hit stays lit for 0.2 s or more to survive that):
+//   all night     a deep violet base breathing once a bar, under everything
+//   drop          a pink-white flash on the drop that decays over a beat
+//   beats  0-16   a hot-pink pump on every kick, white-lilac bursts on the claps, four blue dots running
+//                 a lap per bar with the hats; from beat 8 a pink/lilac swirl turning with the body roll
+//   beats 16-23   red heartbeats on the claps (with the heart eyes), white bursts still on the claps
+//   beats 23-35   the room-locked pastel comets of the turn over soft lilac twinkles
+//   beat  32      the face comes back with the lead synth: a lilac flash and a burst of sparkles
+//   beats 32-40   pink and aqua waves turning against each other for the lead, a softer pump on the kicks,
+//                 then a warm rose glow for the bow and twinkles to the end
+// Waves with a huge wavelength light the whole ring at once (kicks: every beat from beat 0; claps:
+// the odd beats). Their swell is symmetric, so centred on the hit it would start brightening ~0.14 s
+// early; each is delayed (lagSec) so the light comes up on the hit and holds just after it.
+const NIGHT_TURN_FLOW = [[23, 0], [25.5, 110], [26.5, 150], [31, 290], [32, 330], [34.5, 420], [35.3, 440]];
+const BEAT_HZ = (beats) => +(1 / (beats * SONG_BEAT)).toFixed(5);
+const hitPhase = (centre, beats, lagSec) => +(centre + (2 * Math.PI * lagSec) / (beats * SONG_BEAT)).toFixed(4);
+const onKicks = (color, extra = {}) => ({ color, speedHz: BEAT_HZ(1), width: 1e6, direction: 1, phase: hitPhase(Math.PI / 2, 1, 0.1), sharpness: 2, bias: -0.2, ...extra });
+const onClaps = (color, extra = {}, lagSec = 0.17) => ({ color, speedHz: BEAT_HZ(2), width: 1e6, direction: 1, phase: hitPhase((3 * Math.PI) / 2, 2, lagSec), sharpness: 3, bias: -0.3, ...extra });
 const NIGHT_RING = [
-  night('fx_night_pink', 'breathe', 63, 79.5, { color: [255, 150, 190, 50], speedHz: 0.5 }, 0),
-  night('fx_night_wave_pink', 'wave', 63.5, 70, { color: [255, 110, 170, 30], speedHz: 0.5, width: 24, direction: 1 }),
-  night('fx_night_wave_lilac', 'wave', 63.5, 70, { color: [190, 150, 255, 20], speedHz: 0.5, width: 24, direction: -1 }),
-  night('fx_night_heartbeat', 'pulse', 70, 73, { color: [255, 60, 110, 20], periodSec: 0.9 }),
-  night('fx_night_wave_end', 'wave', 73, 79.5, { color: [255, 120, 180, 40], speedHz: 0.5, width: 24, direction: 1 }),
-  night('fx_night_twinkle', 'sparkle', 73, 79.5, { color: [255, 220, 240, 120], rateHz: 6, density: 0.15 }),
+  { ...fx('fx_night_base', 'breathe', 63, 82.24, { color: [120, 30, 200, 10], speedHz: BEATS_HZ(4), floor: 0.4 }), priority: 0 },
+  night('fx_night_drop_flash', 'solid', 0, 1.2, { color: [255, 170, 230, 220] }, 2),
+  night('fx_night_kick', 'wave', 0, 16, onKicks([255, 30, 150, 30])),
+  night('fx_night_clap', 'wave', 0, 23, onClaps([220, 190, 255, 170])),
+  night('fx_night_hats', 'comet', 0, 16, { color: [140, 170, 255, 30], count: 4, tail: 3, lead: 0.6, speedHz: BEAT_HZ(4), direction: 1 }),
+  night('fx_night_roll', 'wave', 8, 16, { color: [255, 80, 170, 20], colorB: [150, 120, 255, 20], speedHz: BEAT_HZ(4), width: 12, direction: -1 }),
+  night('fx_night_heartbeat', 'wave', 16, 23, onClaps([255, 20, 80, 15], { sharpness: 2.5, bias: -0.1 }, 0.25)),
+  {
+    ...night('fx_night_turn_comet', 'comet', 23, 35.3, { color: [255, 200, 230, 140], colorB: [180, 140, 255, 20], count: 2, tail: 9, lead: 1.5, tailCurve: 1.6, direction: -1, speedHz: 0, worldLock: true }),
+    blend: 'replace',
+    parameterTracks: { pos: { kind: 'numeric', keys: NIGHT_TURN_FLOW.map(([b, deg], i) => ({ id: `night_comet_pos_${i}`, tSec: NB(b), value: +(-deg / 15).toFixed(4), interpolationToNext: 'smoothstep' })) } },
+  },
+  night('fx_night_turn_twinkle', 'sparkle', 23, 32, { color: [200, 180, 255, 60], rateHz: 1.2, density: 0.2 }),
+  night('fx_night_reveal_flash', 'solid', 32, 33, { color: [230, 210, 255, 180] }, 2),
+  night('fx_night_reveal_sparkle', 'sparkle', 32, 34, { color: [255, 240, 255, 200], rateHz: 3, density: 0.8 }),
+  night('fx_night_lead_pink', 'wave', 32, 40, { color: [255, 90, 190, 40], speedHz: BEAT_HZ(4), width: 12, direction: 1 }),
+  night('fx_night_lead_aqua', 'wave', 32, 40, { color: [60, 200, 255, 30], speedHz: BEAT_HZ(4), width: 12, direction: -1 }),
+  night('fx_night_kick_lead', 'wave', 34, 36, onKicks([255, 100, 200, 50])),
+  night('fx_night_bow_glow', 'solid', 36, 40, { color: [255, 120, 170, 70] }),
+  night('fx_night_twinkle', 'sparkle', 36, 40, { color: [255, 220, 240, 120], rateHz: 1.6, density: 0.35 }),
 ];
-// Projector: stars while dancing, hearts with the heart eyes.
+// Projector: stars in the drop, hearts with the heart eyes, stars again from the turn to the video's end.
 const NIGHT_PROJECTOR = [
-  ['media/aegyo_stars_1.svg', 63, 70], ['media/aegyo_hearts.svg', 70, 73.5], ['media/aegyo_stars_3.svg', 73.5, 79.5],
+  ['media/aegyo_stars_1.svg', 63, NB(16)], ['media/aegyo_hearts.svg', NB(16), NB(23)], ['media/aegyo_stars_3.svg', NB(23), 82.24],
 ];
+// The sparkle sound comes with the face's return on the lead synth (its clip length is kept).
+const NIGHT_SPARKLE_FROM = NB(32);
 
 // UI click when the on-screen start button is pressed (screen_button pressDown 13.75 s).
 // nativeRate keeps its pitch although 08 plays at 0.8x before drive start. The file already
@@ -140,7 +289,40 @@ const DETOUR_CHIME = {
 // from an open eye), across the whole scenario. The file's attack starts ~0.066 s in, so the
 // clip starts slightly early to land on the closing frame.
 // Only the blinks of the opening seat check (eye contact with each guest) get the tick.
-const BLINK_SOUND = { assetId: 'media/sfx_blink_ui.mp3', lead: 0.05, length: 1.3, gain: 1, from: 6.833333, to: 14 };
+// The confirm-blink file is short (0.21 s, its click ~0.044 s in, i.e. 0.035 s of scenario time at
+// 0.8x) and quiet (peak ~0.15), so it plays at gain 4 (peak ~0.6).
+const BLINK_SOUND = { assetId: 'media/sfx_eye_blink_confirm.mp3', lead: 0.035, length: 0.3, gain: 4, from: 6.833333, to: 14 };
+// Caution as the orange starts going round (the loading lap starts at CONSTRUCTION_SEEN); its hit
+// is 0.153 s into the file, so the clip starts that much early.
+const CAUTION = {
+  id: 'construction_caution', fromSec: +(CONSTRUCTION_SEEN - 0.153).toFixed(3), toSec: +(CONSTRUCTION_SEEN - 0.153 + 2.16).toFixed(3),
+  assetId: 'media/sfx_caution.mp3', mediaOffsetSec: 0, gain: 1, fadeInSec: 0, fadeOutSec: 0, loop: false, nativeRate: true,
+};
+// Ambient bed under the whole scenario (23 s file, looped at native pitch through the 0.8x boarding),
+// faded in/out at the loop point. At night it ducks to 35% while the night song fades in, and comes
+// back up once the video is over. The night song fades in over 2 s from song time 49 s, so 51.0 s
+// is reached exactly as the fade ends at the night switch (63 s); its drop (51.777 s) then lands on
+// the dance's beat 0, and it fades out after the video ends. It is mastered very loud (about -7 dB
+// in the drop, peaks above full scale), so it plays at gain 0.25 (about as loud as the earlier
+// night song at 0.5). The supplied ambient (bgm_ambient_drive.mp3) is almost all 40-150 Hz road rumble
+// (~-40 dB above 300 Hz), which laptop and small speakers can't play: it sounded silent. It plays
+// from bgm_ambient_drive_audible.wav instead, rendered from it in the page (Web Audio): sub-30 Hz
+// cut, the rumble softly saturated into its own 150-1500 Hz harmonics so the bass is heard on small
+// speakers, a light 250/600 Hz lift, the original rumble kept, made as a seamless loop, peak 0.89
+// (overall -16 dB). It sits under the night song (mastered loud, peak ~1) at gain 0.5.
+const NIGHT_SONG_FADE_END = 63;     // night switch
+const NIGHT_SONG_FADE_SEC = 2;
+const NIGHT_SONG_AT_FADE_END = 51;  // song seconds heard as the fade-in completes
+const AMBIENT = {
+  id: 'bgm_ambient', fromSec: 0, toSec: 92.24, assetId: 'media/bgm_ambient_drive_audible.wav', mediaOffsetSec: 0, gain: 0.5,
+  fadeInSec: 1.5, fadeOutSec: 1.5, loop: true, nativeRate: true,
+  gainTrack: { kind: 'numeric', keys: [[NIGHT_SONG_FADE_END - NIGHT_SONG_FADE_SEC, 1], [NIGHT_SONG_FADE_END, 0.35], [82.24, 0.35], [84.5, 1]].map(([tSec, value], i) => ({ id: `amb_gain_${i}`, tSec, value, interpolationToNext: 'smoothstep' })) },
+};
+const NIGHT_SONG = {
+  id: 'bgm_night', fromSec: NIGHT_SONG_FADE_END - NIGHT_SONG_FADE_SEC, toSec: 84.24, assetId: 'media/bgm_night_dance.mp3',
+  mediaOffsetSec: NIGHT_SONG_AT_FADE_END - NIGHT_SONG_FADE_SEC, gain: 0.25,
+  fadeInSec: NIGHT_SONG_FADE_SEC, fadeOutSec: 2, loop: false, nativeRate: true,
+};
 function blinkSounds(eyes) {
   const lit = (rows) => rows.filter((row) => row).length;
   const times = [];
@@ -157,8 +339,8 @@ function blinkSounds(eyes) {
     assetId: BLINK_SOUND.assetId, mediaOffsetSec: 0, gain: BLINK_SOUND.gain, fadeInSec: 0, fadeOutSec: 0, loop: false, nativeRate: true,
   }));
 }
-const WEATHER = { id: 'proj_weather', fromSec: 30, toSec: 34.6, assetId: 'media/weather_today.svg', visible: true };
-const WEATHER_OPACITY = [[29.6, 0], [30, 0.85], [34.2, 0.85], [34.6, 0]];
+const WEATHER = { id: 'proj_weather', fromSec: 30, toSec: 33.2, assetId: 'media/weather_today.svg', visible: true };
+const WEATHER_OPACITY = [[29.6, 0], [30, 0.85], [32.8, 0.85], [33.2, 0]];
 
 const FULL_NOD = -15;
 function fullNods(keys) {
@@ -176,7 +358,9 @@ function fullNods(keys) {
 }
 
 const rateAt = (t) => (t < 14 ? 0.8 : 1); // 08 plays at 0.8x before drive start
-const railRaw = (m) => (m <= -0.12 ? 242 + (m + 0.12) * 138200 : 242 + (m + 0.12) * 48387.5);
+// Rail metres -> raw, as SAFE_RAW.rail in src/runtime/hardwareMap.ts (-0.14 / -0.12 / -0.04 m).
+const RAIL_RAW = { min: -1282, center: 335, max: 6396 };
+const railRaw = (m) => (m <= -0.12 ? RAIL_RAW.center + (m + 0.12) * ((RAIL_RAW.center - RAIL_RAW.min) / 0.02) : RAIL_RAW.center + (m + 0.12) * ((RAIL_RAW.max - RAIL_RAW.center) / 0.08));
 const PACE = {
   tiltZ: { size: (a, b) => Math.abs(b - a), speed: 12, minSec: 0.5 },
   railX: { size: (a, b) => Math.abs(railRaw(b) - railRaw(a)), speed: 500, minSec: 1 },
@@ -222,17 +406,46 @@ for (const [from, to, keys] of EYES) {
 }
 for (const [from, to, keys] of INTENSITY) {
   const track = seq.tracks.eyes.intensity;
-  track.keys = replaceInside(track.keys, from, to, keys.map(([tSec, value], i) => ({ id: `eye_int_v45_${i}`, tSec, value, interpolationToNext: 'smoothstep' })));
+  track.keys = replaceInside(track.keys, from, to, keys.map(([tSec, value], i) => ({ id: `eye_int_v45_${from}_${i}`, tSec, value, interpolationToNext: 'smoothstep' })));
 }
-seq.tracks.ring24.effects = seq.tracks.ring24.effects.filter((e) => e.fromSec < NIGHT.from || e.fromSec >= NIGHT.to);
+seq.tracks.ring24.effects = seq.tracks.ring24.effects.filter((e) => (e.fromSec < NIGHT.from || e.fromSec >= NIGHT.to) && e.id !== 'fx_night_return');
 seq.tracks.ring24.effects.push(...RING, ...NIGHT_RING);
+for (const effect of seq.tracks.ring24.effects) if (BASE_TIER[effect.id]) effect.params = { ...effect.params, color: LAVENDER[BASE_TIER[effect.id]] };
+Object.assign(seq.tracks.ring24.effects.find((e) => e.id === 'fx_detour'), DETOUR);
+{
+  // Cruise splits around the weather: lavender, sky blue while the weather is projected, lavender
+  // again for a short rest, then the construction lights.
+  const effects = seq.tracks.ring24.effects;
+  const cruise = effects.find((e) => e.id === 'fx_cruise_base');
+  const before = { ...cruise, id: 'fx_cruise_base_in', toSec: WEATHER_SKY.from, params: { ...cruise.params } };
+  const sky = { ...cruise, id: 'fx_weather_sky', type: 'breathe', fromSec: WEATHER_SKY.from, toSec: WEATHER_SKY.to, params: { color: WEATHER_SKY.color, speedHz: 0.3, floor: 0.7 } };
+  const rest = { ...cruise, id: 'fx_cruise_base_mid', fromSec: WEATHER_SKY.to, toSec: CONSTRUCTION_SEEN, params: { ...cruise.params } };
+  effects.splice(effects.indexOf(cruise), 1, before, sky, rest);
+  const construction = effects.find((e) => e.id === 'fx_construction');
+  Object.assign(construction, CONSTRUCTION_BEACON);
+  effects.splice(effects.indexOf(construction), 0, { ...construction, ...CONSTRUCTION_LOAD });
+}
+// Flowing ring: same colours and effects, but nothing cuts. Scene colours (priority 0) cross-fade
+// into each other over ~2.4 s (1.2 s each side of the change, shorter for short clips); overlays
+// swell in and out. Breathes start at their peak so a scene change never dips through dark first.
+const RING_FADES = {};
+for (const effect of seq.tracks.ring24.effects) {
+  const fade = effect.priority === 0 ? 1.2 : RING_FADES[effect.id] ?? 0.6;
+  // No fade at the loop point: the end flows straight back into the start.
+  effect.params = { ...effect.params, fadeInSec: effect.fromSec <= 0 ? 0 : fade, fadeOutSec: effect.toSec >= seq.durationSec ? 0 : fade };
+  // Scene breaths start at their peak and bottom out at 10% instead of going dark, so the
+  // real LEDs never crawl through their few lowest (visibly stepped) levels.
+  if (effect.priority === 0 && effect.type === 'breathe') Object.assign(effect.params, { phase: Math.PI, floor: effect.params.floor ?? 0.1 });
+  if (SHORT_FADES[effect.id]) Object.assign(effect.params, SHORT_FADES[effect.id]);
+}
 seq.tracks.projector.clips = [
   ...seq.tracks.projector.clips.filter((c) => c.fromSec < NIGHT.from || c.fromSec >= NIGHT.to),
   ...NIGHT_PROJECTOR.map(([assetId, fromSec, toSec], i) => ({ id: `proj_night_${i}`, fromSec, toSec, assetId, visible: true })),
 ].sort((a, b) => a.fromSec - b.fromSec);
 // No spinning in the night scene any more, so its spin whoosh goes.
 seq.tracks.audio = seq.tracks.audio.filter((clip) => clip.id !== 'aegyo_spin');
-seq.tracks.audio.push(START_BUTTON_SOUND, DETOUR_CHIME, ...blinkSounds(seq.tracks.eyes));
+for (const clip of seq.tracks.audio) if (clip.id === 'aegyo_sparkle') Object.assign(clip, { fromSec: NIGHT_SPARKLE_FROM, toSec: +Math.min(82.24, NIGHT_SPARKLE_FROM + (clip.toSec - clip.fromSec)).toFixed(3) });
+seq.tracks.audio.push(START_BUTTON_SOUND, DETOUR_CHIME, CAUTION, AMBIENT, NIGHT_SONG, ...blinkSounds(seq.tracks.eyes));
 // The exhibition video's own sound (extracted from the mp4) is muted; the clip stays on the
 // timeline so it can be turned back on by raising its gain.
 const main = seq.tracks.audio.find((clip) => clip.id === 'exhibition_audio');

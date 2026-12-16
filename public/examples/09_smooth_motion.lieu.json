@@ -20,25 +20,25 @@
           },
           {
             "id": "rail_1",
-            "tSec": 45,
+            "tSec": 44.2,
             "value": -0.12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "rail_2",
-            "tSec": 49,
+            "tSec": 50,
             "value": -0.08,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "rail_3",
-            "tSec": 51,
+            "tSec": 51.6,
             "value": -0.08,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "rail_4",
-            "tSec": 55,
+            "tSec": 57.4,
             "value": -0.12,
             "interpolationToNext": "smoothstep"
           },
@@ -329,19 +329,19 @@
           },
           {
             "id": "tilt_17",
-            "tSec": 49,
+            "tSec": 50,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_18",
-            "tSec": 49.7,
+            "tSec": 50.7,
             "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_19",
-            "tSec": 50.5,
+            "tSec": 51.5,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
@@ -1581,7 +1581,7 @@
       },
       {
         "id": "gesture_6",
-        "tSec": 45,
+        "tSec": 44.2,
         "type": "gesture",
         "payload": {
           "label": "다가가서 끄덕"

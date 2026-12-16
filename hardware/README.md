@@ -66,5 +66,67 @@ again on completion, timeout, or fault.
 to its observed ±20-raw commissioning window; it permits only one active axis, enforces the powered-test windows and
 per-command step limits, and releases all torque after a 750 ms host watchdog.
 
+### Whole-turn recovery (STAGE5/6/7 controller, 2026-11-02)
+
+The motors only remember their angle within one motor turn; the turn count is
+lost when a motor loses power. Yaw, Body and Rail use several turns. The
+controller keeps every axis' last position in the board's EEPROM and, on boot
+or when a torque-off reading jumps by more than half a turn, adds the lost
+whole turns back through the motor's Homing Offset (prints `TURNS axis=...`).
+`INFO` reports `TURNS saved=... fixes=... last1..4=...`. Do not turn the
+mechanism by hand more than half a motor turn while it is unpowered
+(about Yaw 30°, Body 50°, Rail 3 cm).
+
+Only motors that really lost power are corrected: a checked motor carries a
+mark in Goal PWM (PWM Limit − 1, reset at motor power-up). A board-only reset
+(USB replug, upload) trusts the motor's own count. Before this, a board reset
+after a session cut off mid-move compared against a stale saved position and
+shifted Body by a whole turn (fixed 2026-11-02). `INFO` prints a `HOMING` line
+(offset and mark per axis, all offsets normally 0); `TURNFIX <AXIS> <turns>`
+shifts a released axis' frame by whole turns to repair such a shift.
+
+### Ring resolution (2026-11-02)
+
+`RING <192 hex> <scale/10000>` carries full-resolution colour and the power
+scale; the controller scales it and spatially dithers (a value between two
+levels lights that fraction of the 24 LEDs one level higher), giving ~24x finer
+brightness steps at the 35% cap. RING frames arrive ~10 times a second; the
+controller glides between them and redraws when the host ends a tick with a
+`D` line (~29 redraws/s instead of ~9). `ring.show()` blocks interrupts ~1 ms,
+so it only runs right after `D` plus 2 ms of silence: redrawing at arbitrary
+moments lost 3-10% of serial lines, this rule 5 of 6831 in a 90 s test. A host
+that sends no `D` gets one redraw per RING line. A test host must keep reading
+the board's output, or the PC-side buffer fills and the R4 WiFi USB bridge
+stalls (seen twice with a harness that did not read).
+
+## U2D2 replaces the DYNAMIXEL Shield (2026-11-02)
+
+```text
+Chrome/Edge (localhost)
+  ├─ USB Web Serial → ROBOTIS U2D2 (VID 0403 / PID 6014, 115200, Protocol 2.0) → DYNAMIXEL ID 1-4
+  └─ USB Web Serial → Arduino UNO R4 WiFi (460800) → eyes 0x70/0x71 + RGBW ring D6
+```
+
+- The STAGE7 motor controller now runs in the page: `src/runtime/dxlController.ts`
+  (port of `LIEU_STAGE5_TIMELINE_CONTROLLER` built with `LIEU_STAGE7_CALIBRATED`), on top of
+  `src/runtime/dxlBus.ts` (Protocol 2.0 packets, CRC, byte stuffing, Sync Read/Write). Same
+  limits, arm sequence, 100 Hz stream with speed caps, 100 ms playout buffer, 750 ms / 5 s
+  watchdogs, tracking timeout and whole-turn recovery. The text protocol is unchanged, so the
+  rest of the app did not change.
+- Whole-turn recovery keeps the last positions in this browser's localStorage
+  (`lieu.dxlTurns.v1`) instead of the board's EEPROM. A different browser or PC starts from the
+  table's default pose, as a fresh board did. The Goal PWM mark works as before.
+- New since the page (not firmware) owns the motors: each motor's Bus Watchdog (address 98) is
+  set to 2 s at arm, so a frozen page stops the motors; a loop gap of 2 s releases torque
+  (auto re-arm while playing), and closing the page broadcasts Torque Enable = 0 at once.
+  `INFO` reports `bus_watchdog=ok|unsupported`.
+- UNO R4: flash `firmware/LIEU_STAGE8_LIGHTS_ONLY` (no motor code; needs Adafruit NeoPixel).
+  It reports `LTEL eyes=.. lights=.. i2c=.. bad=..` every 0.5 s while the app talks to it.
+- Connect both from the 하드웨어 menu: "U2D2 연결 (모터)" and "UNO R4 연결 (눈·링)".
+- Tilt diagnostics (`TILT_TEST`, `TILT_GAIN`) were not ported; Tilt still gets P 650 / I 0 / D 0 at arm.
+- Windows: set the U2D2's FTDI latency timer to 1 ms (Device Manager → USB Serial Port →
+  Port Settings → Advanced) for faster status reads. 16 ms (default) also works.
+- Motor power must come from the external supply, never from USB 5 V.
+
 > Note: `firmware/LIEU_WIFI_SAFE_LOCKED/` may remain as an empty directory while
 > another Windows process holds it open. It contains no active source files.

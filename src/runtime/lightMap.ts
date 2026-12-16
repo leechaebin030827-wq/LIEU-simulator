@@ -15,12 +15,20 @@ export function adafruitRow(row: number): number {
   return out;
 }
 
-/** Scales the ring so the estimated draw (20 mA per channel at 255) stays within budget and maxScale. */
-export function limitRing(ring: number[], maxScale: number, budgetMa: number): number[] {
+/** The factor that keeps the estimated draw (20 mA per channel at 255) within budget and maxScale. */
+export function ringScale(ring: number[], maxScale: number, budgetMa: number): number {
   const total = ring.reduce((a, b) => a + b, 0);
-  const scale = total ? Math.min(maxScale, budgetMa / ((total * 20) / 255)) : maxScale;
+  return total ? Math.min(maxScale, budgetMa / ((total * 20) / 255)) : maxScale;
+}
+
+/** Scales the ring so the estimated draw stays within budget and maxScale. */
+export function limitRing(ring: number[], maxScale: number, budgetMa: number): number[] {
+  const scale = ringScale(ring, maxScale, budgetMa);
   return ring.map((b) => Math.floor(b * scale));
 }
+
+/** Scale as sent on the RING line: parts per 10000. */
+export const RING_SCALE_UNIT = 10000;
 
 const hex = (bytes: number[]) => bytes.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 
@@ -38,6 +46,8 @@ export function lightLines(state: DesiredState): { eyes: string; ring: string } 
   });
   return {
     eyes: `EYES ${hex([...left, ...right])} ${dim(state.eyes.leftIntensity)} ${dim(state.eyes.rightIntensity)}`,
-    ring: `RING ${hex(limitRing(phys, LIGHT_CONFIG.maxScale, LIGHT_CONFIG.budgetMa))}`,
+    // Full-resolution values plus the power scale: the firmware applies the scale itself and
+    // dithers, so a dim ring still fades smoothly instead of in a handful of 8-bit steps.
+    ring: `RING ${hex(phys)} ${Math.round(ringScale(phys, LIGHT_CONFIG.maxScale, LIGHT_CONFIG.budgetMa) * RING_SCALE_UNIT)}`,
   };
 }

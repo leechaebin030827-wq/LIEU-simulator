@@ -1,6 +1,6 @@
 import { ScreenTab } from './ScreenTab';
 import { StatusTab } from './StatusTab';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore, assetKind } from '../store';
 import { KeyBtn, NumRow, Section, rgbCss, useDesired } from './widgets';
 import type { TrackPath } from '../engine/edit';
@@ -10,7 +10,7 @@ import { uid, setEyeBitmap } from '../engine/edit';
 import { EMOTIONS, DEFAULT_EXPORT, emotionFrameAt, emotionDurationMs, type Emotion } from '../engine/emotions';
 import type { EffectClip, EffectName, LedBlend, Rgbw } from '../engine/types';
 import { LED_COUNT } from '../engine/types';
-import { unlockAudio } from '../runtime/audio';
+import { audioDiagnostics, auditionAsset, playTestTone, stopAudition, unlockAudio } from '../runtime/audio';
 import { EyeStudio } from './EyeStudio';
 import { EyeLibrary } from './EyeLibrary';
 import { AxisLink, YawLink } from './YawLink';
@@ -147,7 +147,7 @@ function Ring() {
   const SW: [string, Rgbw][] = [['Off', [0, 0, 0, 0]], ['Warm white', [0, 0, 0, 255]], ['White', [255, 255, 255, 0]], ['Red', [255, 0, 0, 0]], ['Orange', [255, 110, 0, 0]], ['Yellow', [255, 210, 0, 0]], ['Green', [0, 220, 70, 0]], ['Cyan', [0, 200, 255, 0]], ['Blue', [30, 70, 255, 0]], ['Purple', [150, 60, 255, 0]], ['Pink', [255, 70, 160, 0]]];
   const same = (a: readonly number[], b: readonly number[]) => a.every((v, k) => Math.abs(v - b[k]) < 1);
   const all = [...Array(LED_COUNT).keys()];
-  const FX: EffectName[] = ['solid', 'breathe', 'chase', 'wave', 'pulse', 'sparkle', 'gradient', 'progress'];
+  const FX: EffectName[] = ['solid', 'breathe', 'chase', 'wave', 'pulse', 'sparkle', 'gradient', 'progress', 'comet'];
   return (
     <>
       <div className="strip">
@@ -198,6 +198,7 @@ function defaultParams(t: EffectName): EffectClip['params'] {
     case 'sparkle': return { whiteLevel: 255, rateHz: 6, density: 0.25 };
     case 'gradient': return { colorA: [255, 0, 80, 0], colorB: [0, 120, 255, 0] };
     case 'progress': return { whiteLevel: 220 };
+    case 'comet': return { color: [255, 120, 50, 190], colorB: [255, 35, 90, 10], speedHz: 0.5, tail: 8, lead: 1.5, count: 1, direction: 1 };
     case 'solid': return { whiteLevel: 120 };
     default: return { whiteLevel: 200, speedHz: 0.4 };
   }
@@ -406,7 +407,33 @@ function AudioTab() {
         <button onClick={() => file.current?.click()}>Upload audio…</button>
         <input ref={file} type="file" hidden accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setAsset(addAsset(f)); e.target.value = ''; }} /></div>
       <div className="note">Playing audio: {d.activeAudio.map((c) => c.assetId).join(', ') || 'none'} · Gain is a <b>linear factor</b>, not dB. Per browser policy, audio plays only after the Play button is clicked. Duration is the clip length; if longer than the asset, playback ends naturally.</div>
+      <AudioLive asset={asset} assetUrl={assets[asset]?.url ?? `${import.meta.env.BASE_URL}examples/${asset}`} />
     </Section>
+  );
+}
+
+/** Live view of the sound engine: context state, every scheduled source with its gain right now, load errors, and two ear checks. */
+function AudioLive({ asset, assetUrl }: { asset: string; assetUrl: string }) {
+  const [diag, setDiag] = useState(() => audioDiagnostics());
+  const [auditionError, setAuditionError] = useState<string | null>(null);
+  useEffect(() => { const id = window.setInterval(() => setDiag(audioDiagnostics()), 400); return () => window.clearInterval(id); }, []);
+  const ctxLabel = diag.context === 'none' ? '아직 안 만들어짐 (Play를 누르면 생김)' : diag.context === 'running' ? '동작 중' : diag.context === 'suspended' ? '정지됨 (브라우저가 소리를 막음 — 페이지를 한 번 클릭)' : diag.context;
+  return (
+    <>
+      <div className="row" style={{ gap: 8 }}>
+        <button onClick={() => playTestTone()} title="쇼와 같은 출력으로 0.6초 삐 소리">테스트음</button>
+        <button onClick={() => { setAuditionError(null); void auditionAsset(assetUrl, 0.5, 0, 6).then(setAuditionError); }} title="선택한 에셋만 6초 들어보기 (타임라인과 무관)">선택 에셋만 듣기</button>
+        <button onClick={() => stopAudition()}>멈춤</button>
+        <span className="dim small">{asset}</span>
+      </div>
+      {auditionError && <div className="note" style={{ color: 'var(--warn)' }}>들어보기 실패: {auditionError}</div>}
+      <div className="note" style={{ userSelect: 'text' }}>
+        <div><b>소리 엔진</b> · 컨텍스트 {ctxLabel}{diag.sampleRate ? ` · ${diag.sampleRate} Hz` : ''} · 출력 {diag.outputDevice}</div>
+        <div style={{ marginTop: 4 }}><b>지금 울리는 소스 {diag.sources.length}개</b>{diag.sources.length === 0 && ' — 없음 (재생 중이 아니거나 이 구간에 클립이 없음)'}</div>
+        {diag.sources.map((s) => <div key={s.clipId} style={{ fontFamily: 'var(--mono)', fontSize: 11 }}>{s.clipId} · {s.assetId} · 게인 {s.gain.toFixed(3)}{s.loop ? ' · loop' : ''}</div>)}
+        {diag.errors.length > 0 && <div style={{ marginTop: 4, color: 'var(--warn)' }}><b>불러오기 실패</b>{diag.errors.map((e) => <div key={e.url} style={{ fontFamily: 'var(--mono)', fontSize: 11 }}>{e.url} — {e.error}</div>)}</div>}
+      </div>
+    </>
   );
 }
 
@@ -467,7 +494,7 @@ function ClipEditor() {
         <div className="row"><label>type</label><input type="text" value={c.type} onChange={(e) => upd((x) => { x.type = e.target.value; })} /></div>{num('t (s)', 'tSec')}</>) : (<>
         {num('from (s)', 'fromSec', 0.05, 0)}{num('to (s)', 'toSec', 0.05, 0)}</>)}
       {sel.kind === 'effect' && (<>
-        <div className="row"><label>type</label><select value={c.type} onChange={(e) => upd((x) => { x.type = e.target.value; x.params = defaultParams(e.target.value as EffectName); })}>{['solid', 'breathe', 'chase', 'wave', 'pulse', 'sparkle', 'gradient', 'progress'].map((k) => <option key={k}>{k}</option>)}</select></div>
+        <div className="row"><label>type</label><select value={c.type} onChange={(e) => upd((x) => { x.type = e.target.value; x.params = defaultParams(e.target.value as EffectName); })}>{['solid', 'breathe', 'chase', 'wave', 'pulse', 'sparkle', 'gradient', 'progress', 'comet'].map((k) => <option key={k}>{k}</option>)}</select></div>
         <div className="row"><label>blend</label><select value={c.blend} onChange={(e) => upd((x) => { x.blend = e.target.value as LedBlend; })}>{['replace', 'add', 'max'].map((k) => <option key={k}>{k}</option>)}</select></div>
         {num('priority', 'priority', 1)}{num('seed', 'seed', 1)}
         {Object.entries(c.params as Record<string, unknown>).filter(([, v]) => typeof v === 'number').map(([k, v]) => (

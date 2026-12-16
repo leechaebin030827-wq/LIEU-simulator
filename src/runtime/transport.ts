@@ -1,14 +1,20 @@
-import { useStore } from '../store';
+import { setPlayGate, useStore } from '../store';
 import { cuesCrossed, evaluateSequenceAt } from '../engine/evaluate';
 import { syncAudio, stopAudio } from './audio';
 import { readScreenClock } from './screenClock';
 import { playbackRateAt } from './playbackRate';
-import { sendHardwareFrame, offHardware, sendHardwareLights, lightsOffHardware, getHwStatus, HARDWARE_PLAYOUT_SEC, setAutoRearmCheck } from './hardware';
+import { offHardware, homeAndReleaseHardware, prepareHardwarePlayback, cancelHardwarePrepare, sendHardwareTick, lightsOffHardware, getHwStatus, HARDWARE_PLAYOUT_SEC, setAutoRearmCheck } from './hardware';
 import { hardwareOutputsEnabled } from './outputGate';
 import { reportIncident, setIncidentClock } from './incidents';
 
 // A host-silence release in the middle of playback is re-armed so the show goes on.
 setAutoRearmCheck(() => useStore.getState().playing);
+// Play with the timeline armed: the robot first glides calmly to the pose the timeline starts from
+// (evaluated HARDWARE_PLAYOUT_SEC ahead, like the frames that follow), then playback starts.
+setPlayGate((tSec) => {
+  const seq = useStore.getState().seq;
+  return prepareHardwarePlayback(evaluateSequenceAt(seq, Math.min(seq.durationSec, tSec + HARDWARE_PLAYOUT_SEC)).motion);
+}, cancelHardwarePrepare);
 setIncidentClock(() => useStore.getState().tSec);
 
 /** Single clock: transport time derived from performance.now() anchor, never from frame counts. */
@@ -101,28 +107,29 @@ export function startTransport() {
       for (const c of crossed) s.logEvent(`${t.toFixed(2)}s  event: ${c.type}`);
       s.setTime(t, true);
       lastT = t;
-      if (wrapped) void syncAudio(s.seq, t, true, playbackRateAt(s.seq, t), urlOf);
+      if (wrapped) void syncAudio(s.seq, t, true, urlOf);
       if (t >= dur && !s.seq.loop) { s.pause(); }
     } else lastT = s.tSec;
     if (s.dirtyAudio !== lastDirty || s.playing !== lastPlaying) {
-      if (s.playing) void syncAudio(s.seq, s.tSec, true, rate, urlOf); else stopAudio();
+      if (s.playing) void syncAudio(s.seq, s.tSec, true, urlOf); else stopAudio();
       lastDirty = s.dirtyAudio;
     }
     const current = useStore.getState();
+    let motionOut: ReturnType<typeof evaluateSequenceAt>['motion'] | null = null;
     if (current.playing && hardwareOutputsEnabled()) {
       // The firmware plays frames HARDWARE_PLAYOUT_SEC late (jitter buffer), so send the pose that far ahead.
       const dur = current.seq.durationSec;
       let lead = current.tSec + HARDWARE_PLAYOUT_SEC * playbackRateAt(current.seq, current.tSec);
       if (lead >= dur) lead = current.seq.loop ? lead - dur : dur;
-      void sendHardwareFrame(evaluateSequenceAt(current.seq, lead).motion);
+      motionOut = evaluateSequenceAt(current.seq, lead).motion;
     }
-    else if (!current.playing && lastPlaying && hardwareOutputsEnabled()) void offHardware();
+    else if (!current.playing && lastPlaying && hardwareOutputsEnabled()) void homeAndReleaseHardware(); // glide to 0, then release
     // Armed but outputs locked while playing: the robot would hold still with torque on.
     const stalled = current.playing && getHwStatus().playbackArmed && !hardwareOutputsEnabled();
     if (stalled && !motionStallNoted) reportIncident('link-release', '준비 상태인데 출력이 잠겨 모션 전송이 멈춤');
     motionStallNoted = stalled;
-    // Eyes and ring follow every playback while connected, armed or not.
-    if (current.playing && getHwStatus().connected) void sendHardwareLights(current.evalNow());
+    // Motion (when armed) and the eyes and ring (whenever connected) go out as one write per tick.
+    if (current.playing && getHwStatus().connected) void sendHardwareTick(motionOut, current.evalNow());
     else if (!current.playing && lastPlaying) void lightsOffHardware();
     lastPlaying = current.playing;
     lastRate = playbackRateAt(s.seq, useStore.getState().tSec);

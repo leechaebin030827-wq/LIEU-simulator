@@ -6,7 +6,7 @@
   "fps": 30,
   "loop": true,
   "demoPreviewOnly": false,
-  "notes": "[SERVICE_V40] 야간 애교에 2초 안팎의 둠칫 스웨이·틸트 박자를 넣고 핑크→라벤더→하트핑크→하늘색→웜옐로 조명을 느린 호흡과 웨이브로 전환합니다. 10초 동안 젠틀하게 루프합니다. [TILT15_V41] 좌우 착석 확인에서 고개를 -15°까지 완전히 숙입니다. [MOTION_V53] 착석 확인을 눈맞춤·미소·깜빡임 박자에 맞추고 시작 버튼 전에 정면 복귀, 시작 버튼 누를 때 UI 클릭음과 우회경로 투사 때 차임, 전시 영상(mp4) 소리는 음소거, 처음 좌우 살피기 깜빡임에만 효과음, 밤이 되면 고개를 최대한 숙인 채(-15° 근처) 신나는 노래에 맞춰 웃으며 좌우를 보며 애교, 하트 눈·연분홍 조명, 버튼을 떼자마자 뒤뚱뒤뚱 빙그르르 한 바퀴(얼굴이 오른쪽으로 돌아 사라지고, 안 보이는 사이 반대편으로 넘어가 왼쪽에서 다시 나타나 정면에 멈춤, 틸트는 끝까지 계속 흔들림), 인사 끄덕임에서 바로 왼쪽 위를 보고 오늘 날씨 투사 후 미소, 공사 확인 레일은 모니터 쪽 끝(-0.04 m)까지, 숙이는 동작은 -15°, 고개·레일은 느린 이동 없음.",
+  "notes": "[SERVICE_V40] 야간 애교에 2초 안팎의 둠칫 스웨이·틸트 박자를 넣고 핑크→라벤더→하트핑크→하늘색→웜옐로 조명을 느린 호흡과 웨이브로 전환합니다. 10초 동안 젠틀하게 루프합니다. [TILT15_V41] 좌우 착석 확인에서 고개를 -15°까지 완전히 숙입니다. [MOTION_V80] 착석 확인을 눈맞춤·미소·깜빡임 박자에 맞추고 시작 버튼 전에 정면 복귀, 시작 버튼 누를 때 UI 클릭음과 우회경로 투사 때 차임, 전시 영상(mp4) 소리는 음소거, 처음 좌우 살피기 깜빡임에만 효과음, 밤이 되면 고개를 최대한 숙인 채(-15° 근처) 신나는 노래에 맞춰 웃으며 좌우를 보며 애교, 하트 눈·연분홍 조명, 버튼을 떼자마자 뒤뚱뒤뚱 빙그르르 한 바퀴(얼굴이 오른쪽으로 돌아 사라지고, 안 보이는 사이 반대편으로 넘어가 왼쪽에서 다시 나타나 정면에 멈춤, 틸트는 끝까지 계속 흔들림), 인사 끄덕임에서 바로 왼쪽 위를 보고 오늘 날씨 투사 후 미소, 공사 확인 레일은 모니터 쪽 끝(-0.04 m)까지, 숙이는 동작은 -15°, 고개·레일은 느린 이동 없음. [NIGHT_DANCE_V4] 밤 댄스 회전 착시: 눈이 켜져 있는 동안 얼굴은 오른쪽으로만 돈다. 옆을 지나면 눈 소등 + 바닥 반짝 버스트, 안 보이는 사이 최대한 빨리 되감고, 왼쪽에서 이미 오른쪽으로 돌며 리드 신스와 함께 점등. 링은 꺼지지 않고 방 기준으로 고정된 혜성 하나가 회전 방향으로 정확히 한 바퀴(얼굴과 함께 출발 → 등 뒤로 같은 속도 → 얼굴 바로 앞에서 왼쪽으로 나와 정면에서 같이 도착). 착석 확인 좌우 각도 ±42→±36. [SHOW_TIMING_V2] [BGM_COMEDY_V1] 기본 배경음을 bgm_comedy_cartoon.mp3(코미디 카툰, 169.7초·루프 불필요)로 교체. 프로젝션 그래픽 페이드 0.8~1초·유지 연장, 우회 지도는 모니터에서 돌아서는 43.9초부터, 출발 버튼은 클릭음 파형(0.065초 타격·0.085초 피크)에 맞춰 눌림. [RAIL_DEFAULT_V2] 레일은 밤 댄스까지 내내 디폴트(-0.12 m)에 서 있고, 공사 확인(43~43.9초) 때만 모니터 쪽 끝(-0.04 m)으로 간다. 왕복 거리가 길어 5.4초에 걸쳐 이동한다.",
   "tracks": {
     "motion": {
       "railX": {
@@ -19,21 +19,9 @@
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "rail_1",
-            "tSec": 14.2,
-            "value": -0.12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_2",
-            "tSec": 18.19,
-            "value": -0.08,
-            "interpolationToNext": "smoothstep"
-          },
-          {
             "id": "rail_3",
-            "tSec": 40.2,
-            "value": -0.08,
+            "tSec": 37.6,
+            "value": -0.12,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -50,61 +38,7 @@
           },
           {
             "id": "rail_6",
-            "tSec": 47,
-            "value": -0.08,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_6_paced",
-            "tSec": 48,
-            "value": -0.07,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_7",
-            "tSec": 69,
-            "value": -0.07,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_8",
-            "tSec": 72,
-            "value": -0.04,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_9",
-            "tSec": 78.5,
-            "value": -0.04,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_9_paced",
-            "tSec": 81.403,
-            "value": -0.07,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_10",
-            "tSec": 82.24,
-            "value": -0.07,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_10_paced",
-            "tSec": 84.659,
-            "value": -0.095,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_loop_mid",
-            "tSec": 85.74,
-            "value": -0.095,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "rail_loop_mid_paced",
-            "tSec": 88.159,
+            "tSec": 49.3,
             "value": -0.12,
             "interpolationToNext": "smoothstep"
           },
@@ -134,13 +68,13 @@
           {
             "id": "body_v45_6.833333_0",
             "tSec": 7.75,
-            "value": -22,
+            "value": -19,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "body_v45_6.833333_1",
             "tSec": 8.95,
-            "value": -22,
+            "value": -19,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -152,13 +86,13 @@
           {
             "id": "body_v45_6.833333_3",
             "tSec": 10.6,
-            "value": 22,
+            "value": 19,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "body_v45_6.833333_4",
             "tSec": 11.2,
-            "value": 22,
+            "value": 19,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -306,127 +240,97 @@
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_17",
+            "id": "body_night_0",
             "tSec": 63,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_0",
-            "tSec": 63.5,
+            "id": "body_night_1",
+            "tSec": 63.777,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_1",
-            "tSec": 64.5,
-            "value": -8,
+            "id": "body_night_2",
+            "tSec": 64.686,
+            "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_2",
-            "tSec": 65.5,
-            "value": 8,
+            "id": "body_night_3",
+            "tSec": 65.595,
+            "value": 12,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_3",
-            "tSec": 66.5,
-            "value": -8,
+            "id": "body_night_4",
+            "tSec": 66.504,
+            "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_4",
-            "tSec": 67.5,
-            "value": 8,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "body_v45_63_5",
-            "tSec": 68.5,
-            "value": -8,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "body_v45_63_6",
-            "tSec": 69.5,
-            "value": 8,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "body_v45_63_7",
-            "tSec": 70.2,
+            "id": "body_night_5",
+            "tSec": 67.413,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_8",
-            "tSec": 71.2,
-            "value": -4,
+            "id": "body_night_6",
+            "tSec": 68.322,
+            "value": 25,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_9",
-            "tSec": 72.2,
-            "value": 4,
+            "id": "body_night_7",
+            "tSec": 70.141,
+            "value": -25,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_10",
-            "tSec": 73,
+            "id": "body_night_8",
+            "tSec": 71.05,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_11",
-            "tSec": 73.5,
-            "value": -8,
+            "id": "body_night_9",
+            "tSec": 72.095,
+            "value": 6,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_12",
-            "tSec": 74.5,
-            "value": 8,
+            "id": "body_night_10",
+            "tSec": 73.004,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_13",
-            "tSec": 75.5,
-            "value": -8,
+            "id": "body_night_11",
+            "tSec": 73.95,
+            "value": -10,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_14",
-            "tSec": 76.5,
-            "value": 8,
+            "id": "body_night_12",
+            "tSec": 75.6,
+            "value": 75,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_15",
-            "tSec": 77.5,
-            "value": -8,
+            "id": "body_night_13",
+            "tSec": 77.9,
+            "value": -75,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_v45_63_16",
-            "tSec": 78.4,
-            "value": 3,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "body_v45_63_17",
-            "tSec": 79.2,
-            "value": 0,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "body_party_return",
+            "id": "body_night_14",
             "tSec": 79.5,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "body_party_end",
+            "id": "body_night_15",
             "tSec": 82.24,
             "value": 0,
             "interpolationToNext": "smoothstep"
@@ -475,13 +379,13 @@
           {
             "id": "yaw_v45_6.833333_0",
             "tSec": 7.75,
-            "value": -20,
+            "value": -17,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "yaw_v45_6.833333_1",
             "tSec": 8.95,
-            "value": -20,
+            "value": -17,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -493,13 +397,13 @@
           {
             "id": "yaw_v45_6.833333_3",
             "tSec": 10.6,
-            "value": 20,
+            "value": 17,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "yaw_v45_6.833333_4",
             "tSec": 11.2,
-            "value": 20,
+            "value": 17,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -641,135 +545,105 @@
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_19",
+            "id": "yaw_night_0",
             "tSec": 63,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_0",
-            "tSec": 63.5,
+            "id": "yaw_night_1",
+            "tSec": 63.627,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_1",
-            "tSec": 64.5,
-            "value": -12,
+            "id": "yaw_night_2",
+            "tSec": 64.536,
+            "value": -14,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_2",
-            "tSec": 65.5,
-            "value": 12,
+            "id": "yaw_night_3",
+            "tSec": 65.445,
+            "value": 14,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_3",
-            "tSec": 66.5,
-            "value": -12,
+            "id": "yaw_night_4",
+            "tSec": 66.354,
+            "value": -14,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_4",
-            "tSec": 67.5,
-            "value": 12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_5",
-            "tSec": 68.5,
-            "value": -12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_6",
-            "tSec": 69.5,
-            "value": 12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_7",
-            "tSec": 70.2,
+            "id": "yaw_night_5",
+            "tSec": 67.263,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_8",
-            "tSec": 71.2,
-            "value": -6,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_9",
-            "tSec": 72.2,
-            "value": 6,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_10",
-            "tSec": 73,
-            "value": 0,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_11",
-            "tSec": 73.5,
+            "id": "yaw_night_6",
+            "tSec": 68.172,
             "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_12",
-            "tSec": 74.5,
+            "id": "yaw_night_7",
+            "tSec": 69.991,
             "value": 12,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_v45_63_13",
-            "tSec": 75.5,
-            "value": -12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_14",
-            "tSec": 76.5,
-            "value": 12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_15",
-            "tSec": 77.5,
-            "value": -12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_16",
-            "tSec": 78.4,
-            "value": 5,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "yaw_v45_63_17",
-            "tSec": 79.2,
+            "id": "yaw_night_8",
+            "tSec": 70.9,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_party_return",
+            "id": "yaw_night_9",
+            "tSec": 71.959,
+            "value": 12,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "yaw_night_10",
+            "tSec": 72.868,
+            "value": -12,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "yaw_night_11",
+            "tSec": 73.95,
+            "value": -8,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "yaw_night_12",
+            "tSec": 75.6,
+            "value": 45,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "yaw_night_13",
+            "tSec": 77.9,
+            "value": -45,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "yaw_night_14",
             "tSec": 79.5,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_party_end",
+            "id": "yaw_night_15",
             "tSec": 82.24,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "yaw_loop_mid",
-            "tSec": 85.74,
-            "value": 30,
+            "id": "yaw_v45_82.24_0",
+            "tSec": 90,
+            "value": 90,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -876,37 +750,37 @@
           {
             "id": "tilt_v45_14.2_1_wob",
             "tSec": 15.46,
-            "value": 13,
+            "value": 12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_14.2_2_wob",
             "tSec": 16.3,
-            "value": -15,
+            "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_14.2_3_wob",
             "tSec": 17.14,
-            "value": 15,
+            "value": 12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_14.2_4_wob",
             "tSec": 17.98,
-            "value": -15,
+            "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_14.2_5_wob",
             "tSec": 18.82,
-            "value": 15,
+            "value": 12,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_14.2_6_wob",
             "tSec": 19.66,
-            "value": -15,
+            "value": -12,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -971,14 +845,8 @@
           },
           {
             "id": "tilt_breath_out_paced",
-            "tSec": 26.32,
-            "value": -3,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_safety_1",
-            "tSec": 26.4,
-            "value": -3,
+            "tSec": 27.07,
+            "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
@@ -1127,204 +995,174 @@
           },
           {
             "id": "tilt_v45_63_0_wob",
-            "tSec": 64.2,
-            "value": -15,
+            "tSec": 63.322,
+            "value": 3,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_1_wob",
-            "tSec": 64.5,
-            "value": -15,
+            "tSec": 63.777,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_2_wob",
-            "tSec": 65,
-            "value": -11,
+            "tSec": 64.232,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_3_wob",
-            "tSec": 65.5,
-            "value": -15,
+            "tSec": 64.686,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_4_wob",
-            "tSec": 66,
-            "value": -11,
+            "tSec": 65.141,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_5_wob",
-            "tSec": 66.5,
-            "value": -15,
+            "tSec": 65.595,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_6_wob",
-            "tSec": 67,
-            "value": -11,
+            "tSec": 66.05,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_7_wob",
-            "tSec": 67.5,
-            "value": -15,
+            "tSec": 66.504,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_8_wob",
-            "tSec": 68,
-            "value": -11,
+            "tSec": 66.959,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_9_wob",
-            "tSec": 68.5,
-            "value": -15,
+            "tSec": 67.413,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_10_wob",
-            "tSec": 69,
-            "value": -11,
+            "tSec": 67.868,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_11_wob",
-            "tSec": 69.5,
-            "value": -15,
+            "tSec": 68.322,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_12_wob",
-            "tSec": 70,
-            "value": -11,
+            "tSec": 68.777,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_13_wob",
-            "tSec": 70.45,
-            "value": -15,
+            "tSec": 69.232,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_14_wob",
-            "tSec": 70.9,
-            "value": -12,
+            "tSec": 69.686,
+            "value": -13,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_15_wob",
-            "tSec": 71.35,
-            "value": -15,
+            "tSec": 70.141,
+            "value": -6,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_16_wob",
-            "tSec": 71.8,
-            "value": -12,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_v45_63_17_wob",
-            "tSec": 72.25,
+            "tSec": 70.595,
             "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_18_wob",
-            "tSec": 72.7,
-            "value": -12,
+            "id": "tilt_v45_63_17_wob",
+            "tSec": 71.05,
+            "value": -9,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_18_wob_paced",
-            "tSec": 73.2,
+            "id": "tilt_v45_63_18_wob",
+            "tSec": 71.504,
             "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_19_wob",
-            "tSec": 73.5,
-            "value": -15,
+            "tSec": 71.959,
+            "value": -9,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_20_wob",
-            "tSec": 74,
-            "value": -11,
+            "tSec": 72.413,
+            "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_21_wob",
-            "tSec": 74.5,
-            "value": -15,
+            "tSec": 72.868,
+            "value": -9,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "tilt_v45_63_22_wob",
-            "tSec": 75,
-            "value": -11,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_v45_63_23_wob",
-            "tSec": 75.5,
+            "tSec": 73.322,
             "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_24_wob",
-            "tSec": 76,
-            "value": -11,
+            "id": "tilt_night_0",
+            "tSec": 73.9,
+            "value": -5,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_25_wob",
-            "tSec": 76.5,
+            "id": "tilt_night_1",
+            "tSec": 79.7,
+            "value": -5,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "tilt_night_2",
+            "tSec": 80.141,
+            "value": -12,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "tilt_night_3",
+            "tSec": 80.504,
             "value": -15,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_26_wob",
-            "tSec": 77,
-            "value": -11,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_v45_63_27_wob",
-            "tSec": 77.5,
-            "value": -15,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_v45_63_28_wob",
-            "tSec": 78,
-            "value": -11,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_v45_63_28_wob_paced",
-            "tSec": 78.917,
+            "id": "tilt_night_4",
+            "tSec": 81.322,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "tilt_v45_63_29_wob",
-            "tSec": 79.3,
-            "value": 0,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_party_return",
-            "tSec": 79.5,
-            "value": 0,
-            "interpolationToNext": "smoothstep"
-          },
-          {
-            "id": "tilt_party_end",
+            "id": "tilt_night_5",
             "tSec": 82.24,
             "value": 0,
             "interpolationToNext": "smoothstep"
@@ -1455,12 +1293,16 @@
           "blend": "max",
           "params": {
             "color": [
-              55,
-              155,
-              220,
-              30
+              180,
+              90,
+              255,
+              16
             ],
-            "speedHz": 0.22
+            "speedHz": 0.22,
+            "fadeInSec": 0,
+            "fadeOutSec": 1.2,
+            "phase": 3.141592653589793,
+            "floor": 0.1
           }
         },
         {
@@ -1478,7 +1320,9 @@
               0,
               120
             ],
-            "periodSec": 1.3
+            "periodSec": 1.3,
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2
           }
         },
         {
@@ -1491,12 +1335,16 @@
           "blend": "max",
           "params": {
             "color": [
-              45,
-              150,
-              230,
-              30
+              180,
+              90,
+              255,
+              16
             ],
-            "speedHz": 0.24
+            "speedHz": 0.24,
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2,
+            "phase": 3.141592653589793,
+            "floor": 0.1
           }
         },
         {
@@ -1509,12 +1357,16 @@
           "blend": "max",
           "params": {
             "color": [
-              45,
-              150,
-              230,
-              30
+              180,
+              90,
+              255,
+              16
             ],
-            "speedHz": 0.333333
+            "speedHz": 0.333333,
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2,
+            "phase": 3.141592653589793,
+            "floor": 0.1
           }
         },
         {
@@ -1527,34 +1379,108 @@
           "blend": "max",
           "params": {
             "color": [
-              45,
-              145,
-              220,
-              28
-            ]
+              180,
+              90,
+              255,
+              16
+            ],
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2
           }
         },
         {
-          "id": "fx_cruise_base",
+          "id": "fx_cruise_base_in",
           "type": "solid",
           "fromSec": 29.3,
-          "toSec": 38.4,
+          "toSec": 29.9,
           "seed": 1,
           "priority": 0,
           "blend": "max",
           "params": {
             "color": [
-              30,
-              105,
-              170,
-              22
-            ]
+              140,
+              70,
+              200,
+              12
+            ],
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2
+          }
+        },
+        {
+          "id": "fx_weather_sky",
+          "type": "breathe",
+          "fromSec": 29.9,
+          "toSec": 32.8,
+          "seed": 1,
+          "priority": 0,
+          "blend": "max",
+          "params": {
+            "color": [
+              90,
+              185,
+              235,
+              30
+            ],
+            "speedHz": 0.3,
+            "floor": 0.7,
+            "fadeInSec": 1.2,
+            "fadeOutSec": 0.8,
+            "phase": 3.141592653589793
+          }
+        },
+        {
+          "id": "fx_cruise_base_mid",
+          "type": "solid",
+          "fromSec": 32.8,
+          "toSec": 35.3,
+          "seed": 1,
+          "priority": 0,
+          "blend": "max",
+          "params": {
+            "color": [
+              140,
+              70,
+              200,
+              12
+            ],
+            "fadeInSec": 0.8,
+            "fadeOutSec": 0.15
+          }
+        },
+        {
+          "id": "fx_construction_load",
+          "type": "chase",
+          "fromSec": 35.3,
+          "toSec": 38.5,
+          "seed": 1,
+          "priority": 0,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              35,
+              0,
+              0
+            ],
+            "colorB": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "speedHz": 0.625,
+            "core": 1,
+            "width": 3,
+            "direction": 1,
+            "fadeInSec": 0.15,
+            "fadeOutSec": 0.6
           }
         },
         {
           "id": "fx_construction",
-          "type": "solid",
-          "fromSec": 38.4,
+          "type": "wave",
+          "fromSec": 38.5,
           "toSec": 47,
           "seed": 1,
           "priority": 0,
@@ -1562,15 +1488,29 @@
           "params": {
             "color": [
               255,
-              190,
               35,
-              34
-            ]
+              0,
+              0
+            ],
+            "colorB": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "speedHz": 0.35,
+            "width": 1000000,
+            "direction": 1,
+            "phase": -1.5707963267948966,
+            "sharpness": 2.677,
+            "bias": 0.8926,
+            "fadeInSec": 0.6,
+            "fadeOutSec": 1.2
           }
         },
         {
           "id": "fx_detour",
-          "type": "breathe",
+          "type": "solid",
           "fromSec": 47,
           "toSec": 57,
           "seed": 1,
@@ -1579,11 +1519,12 @@
           "params": {
             "color": [
               255,
-              190,
               35,
-              34
+              0,
+              0
             ],
-            "speedHz": 0.22
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2
           }
         },
         {
@@ -1596,28 +1537,13 @@
           "blend": "max",
           "params": {
             "color": [
-              30,
-              105,
-              170,
-              22
-            ]
-          }
-        },
-        {
-          "id": "fx_night_return",
-          "type": "solid",
-          "fromSec": 79.5,
-          "toSec": 82.24,
-          "seed": 1,
-          "priority": 0,
-          "blend": "max",
-          "params": {
-            "color": [
-              30,
-              105,
-              170,
-              22
-            ]
+              140,
+              70,
+              200,
+              12
+            ],
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2
           }
         },
         {
@@ -1630,196 +1556,481 @@
           "blend": "max",
           "params": {
             "color": [
-              55,
-              155,
-              220,
-              30
-            ]
+              180,
+              90,
+              255,
+              16
+            ],
+            "fadeInSec": 1.2,
+            "fadeOutSec": 0
           }
         },
         {
-          "id": "fx_spin_spot_out_0",
-          "type": "chase",
+          "id": "fx_spin_comet",
+          "type": "comet",
           "fromSec": 14.2,
-          "toSec": 15.6,
+          "toSec": 23.2,
           "seed": 1,
           "priority": 1,
-          "blend": "max",
+          "blend": "replace",
           "params": {
             "color": [
               255,
-              200,
-              80,
-              40
+              120,
+              50,
+              190
             ],
+            "colorB": [
+              255,
+              35,
+              90,
+              10
+            ],
+            "count": 2,
+            "tail": 8,
+            "lead": 1.5,
+            "tailCurve": 1.6,
+            "direction": -1,
             "speedHz": 0,
-            "width": 4,
-            "direction": 1,
-            "phase": 0
+            "worldLock": true,
+            "fadeInSec": 0.5,
+            "fadeOutSec": 0.9
+          },
+          "parameterTracks": {
+            "pos": {
+              "kind": "numeric",
+              "keys": [
+                {
+                  "id": "comet_pos_0",
+                  "tSec": 14.2,
+                  "value": 0,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_1",
+                  "tSec": 15.6,
+                  "value": -8,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_2",
+                  "tSec": 16.15,
+                  "value": -11.3333,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_3",
+                  "tSec": 17.4,
+                  "value": -18,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_4",
+                  "tSec": 18.65,
+                  "value": -24.6667,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_5",
+                  "tSec": 19.2,
+                  "value": -27.6667,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_6",
+                  "tSec": 20.7,
+                  "value": -34.6667,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_7",
+                  "tSec": 21.8,
+                  "value": -38.3333,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "comet_pos_8",
+                  "tSec": 22.9,
+                  "value": -39.3333,
+                  "interpolationToNext": "smoothstep"
+                }
+              ]
+            }
           }
         },
         {
-          "id": "fx_spin_spot_out_1",
-          "type": "chase",
-          "fromSec": 14.2,
-          "toSec": 15.6,
-          "seed": 1,
-          "priority": 1,
-          "blend": "max",
-          "params": {
-            "color": [
-              255,
-              200,
-              80,
-              40
-            ],
-            "speedHz": 0,
-            "width": 4,
-            "direction": 1,
-            "phase": 12
-          }
-        },
-        {
-          "id": "fx_spin_spot_in_0",
-          "type": "chase",
-          "fromSec": 18.95,
-          "toSec": 20.7,
-          "seed": 1,
-          "priority": 1,
-          "blend": "max",
-          "params": {
-            "color": [
-              255,
-              200,
-              80,
-              40
-            ],
-            "speedHz": 0,
-            "width": 4,
-            "direction": 1,
-            "phase": 0
-          }
-        },
-        {
-          "id": "fx_spin_spot_in_1",
-          "type": "chase",
-          "fromSec": 18.95,
-          "toSec": 20.7,
-          "seed": 1,
-          "priority": 1,
-          "blend": "max",
-          "params": {
-            "color": [
-              255,
-              200,
-              80,
-              40
-            ],
-            "speedHz": 0,
-            "width": 4,
-            "direction": 1,
-            "phase": 12
-          }
-        },
-        {
-          "id": "fx_weather_sun",
-          "type": "breathe",
-          "fromSec": 29.9,
-          "toSec": 34.6,
-          "seed": 1,
-          "priority": 1,
-          "blend": "max",
-          "params": {
-            "color": [
-              255,
-              170,
-              40,
-              30
-            ],
-            "speedHz": 0.3
-          }
-        },
-        {
-          "id": "fx_night_pink",
+          "id": "fx_night_base",
           "type": "breathe",
           "fromSec": 63,
-          "toSec": 79.5,
+          "toSec": 82.24,
           "seed": 1,
           "priority": 0,
           "blend": "max",
           "params": {
             "color": [
-              255,
-              150,
-              190,
-              50
+              120,
+              30,
+              200,
+              10
             ],
-            "speedHz": 0.5
+            "speedHz": 0.55,
+            "floor": 0.4,
+            "fadeInSec": 1.2,
+            "fadeOutSec": 1.2,
+            "phase": 3.141592653589793
           }
         },
         {
-          "id": "fx_night_wave_pink",
+          "id": "fx_night_drop_flash",
+          "type": "solid",
+          "fromSec": 63.777,
+          "toSec": 64.322,
+          "seed": 1,
+          "priority": 2,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              170,
+              230,
+              220
+            ],
+            "fadeInSec": 0,
+            "fadeOutSec": 0.45
+          }
+        },
+        {
+          "id": "fx_night_kick",
           "type": "wave",
-          "fromSec": 63.5,
-          "toSec": 70,
+          "fromSec": 63.777,
+          "toSec": 71.05,
           "seed": 1,
           "priority": 1,
           "blend": "max",
           "params": {
             "color": [
               255,
-              110,
-              170,
+              30,
+              150,
               30
             ],
-            "speedHz": 0.5,
-            "width": 24,
-            "direction": 1
+            "speedHz": 2.2,
+            "width": 1000000,
+            "direction": 1,
+            "phase": 2.9531,
+            "sharpness": 2,
+            "bias": -0.2,
+            "fadeInSec": 0,
+            "fadeOutSec": 0.3
           }
         },
         {
-          "id": "fx_night_wave_lilac",
+          "id": "fx_night_clap",
           "type": "wave",
-          "fromSec": 63.5,
-          "toSec": 70,
+          "fromSec": 63.777,
+          "toSec": 74.232,
           "seed": 1,
           "priority": 1,
           "blend": "max",
           "params": {
             "color": [
+              220,
               190,
+              255,
+              170
+            ],
+            "speedHz": 1.1,
+            "width": 1000000,
+            "direction": 1,
+            "phase": 5.8873,
+            "sharpness": 3,
+            "bias": -0.3,
+            "fadeInSec": 0,
+            "fadeOutSec": 0.3
+          }
+        },
+        {
+          "id": "fx_night_hats",
+          "type": "comet",
+          "fromSec": 63.777,
+          "toSec": 71.05,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              140,
+              170,
+              255,
+              30
+            ],
+            "count": 4,
+            "tail": 3,
+            "lead": 0.6,
+            "speedHz": 0.55,
+            "direction": 1,
+            "fadeInSec": 0.3,
+            "fadeOutSec": 0.4
+          }
+        },
+        {
+          "id": "fx_night_roll",
+          "type": "wave",
+          "fromSec": 67.413,
+          "toSec": 71.05,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              80,
+              170,
+              20
+            ],
+            "colorB": [
               150,
+              120,
               255,
               20
             ],
-            "speedHz": 0.5,
-            "width": 24,
-            "direction": -1
+            "speedHz": 0.55,
+            "width": 12,
+            "direction": -1,
+            "fadeInSec": 0.6,
+            "fadeOutSec": 0.4
           }
         },
         {
           "id": "fx_night_heartbeat",
-          "type": "pulse",
-          "fromSec": 70,
-          "toSec": 73,
+          "type": "wave",
+          "fromSec": 71.05,
+          "toSec": 74.232,
           "seed": 1,
           "priority": 1,
           "blend": "max",
           "params": {
             "color": [
               255,
-              60,
-              110,
-              20
+              20,
+              80,
+              15
             ],
-            "periodSec": 0.9
+            "speedHz": 1.1,
+            "width": 1000000,
+            "direction": 1,
+            "phase": 6.4403,
+            "sharpness": 2.5,
+            "bias": -0.1,
+            "fadeInSec": 0.15,
+            "fadeOutSec": 0.3
           }
         },
         {
-          "id": "fx_night_wave_end",
+          "id": "fx_night_turn_comet",
+          "type": "comet",
+          "fromSec": 74.232,
+          "toSec": 79.822,
+          "seed": 1,
+          "priority": 1,
+          "blend": "replace",
+          "params": {
+            "color": [
+              255,
+              200,
+              230,
+              140
+            ],
+            "colorB": [
+              180,
+              140,
+              255,
+              20
+            ],
+            "count": 1,
+            "tail": 10,
+            "lead": 1.5,
+            "tailCurve": 1.6,
+            "direction": -1,
+            "speedHz": 0,
+            "worldLock": true,
+            "fadeInSec": 0.4,
+            "fadeOutSec": 0.8
+          },
+          "parameterTracks": {
+            "pos": {
+              "kind": "numeric",
+              "keys": [
+                {
+                  "id": "night_comet_pos_0",
+                  "tSec": 74.232,
+                  "value": 0.3423,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "night_comet_pos_1",
+                  "tSec": 75.368,
+                  "value": -5.3333,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "night_comet_pos_2",
+                  "tSec": 78.322,
+                  "value": -19,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "night_comet_pos_3",
+                  "tSec": 79.5,
+                  "value": -24,
+                  "interpolationToNext": "smoothstep"
+                },
+                {
+                  "id": "night_comet_pos_4",
+                  "tSec": 79.822,
+                  "value": -24.2667,
+                  "interpolationToNext": "smoothstep"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "fx_night_turn_twinkle",
+          "type": "sparkle",
+          "fromSec": 74.232,
+          "toSec": 75.368,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              200,
+              180,
+              255,
+              60
+            ],
+            "rateHz": 1.2,
+            "density": 0.2,
+            "fadeInSec": 0.5,
+            "fadeOutSec": 0.3
+          }
+        },
+        {
+          "id": "fx_night_reveal_flash",
+          "type": "solid",
+          "fromSec": 78.322,
+          "toSec": 78.777,
+          "seed": 1,
+          "priority": 2,
+          "blend": "max",
+          "params": {
+            "color": [
+              230,
+              210,
+              255,
+              180
+            ],
+            "fadeInSec": 0,
+            "fadeOutSec": 0.4
+          }
+        },
+        {
+          "id": "fx_night_reveal_sparkle",
+          "type": "sparkle",
+          "fromSec": 78.322,
+          "toSec": 79.232,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              240,
+              255,
+              200
+            ],
+            "rateHz": 3,
+            "density": 0.8,
+            "fadeInSec": 0,
+            "fadeOutSec": 0.6
+          }
+        },
+        {
+          "id": "fx_night_lead_pink",
           "type": "wave",
-          "fromSec": 73,
-          "toSec": 79.5,
+          "fromSec": 78.322,
+          "toSec": 81.959,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              90,
+              190,
+              40
+            ],
+            "speedHz": 0.55,
+            "width": 12,
+            "direction": -1,
+            "fadeInSec": 0.3,
+            "fadeOutSec": 0.8,
+            "phase": 3.1416
+          }
+        },
+        {
+          "id": "fx_night_lead_aqua",
+          "type": "wave",
+          "fromSec": 78.322,
+          "toSec": 81.959,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              60,
+              200,
+              255,
+              30
+            ],
+            "speedHz": 0.55,
+            "width": 12,
+            "direction": -1,
+            "fadeInSec": 0.3,
+            "fadeOutSec": 0.8
+          }
+        },
+        {
+          "id": "fx_night_kick_lead",
+          "type": "wave",
+          "fromSec": 79.232,
+          "toSec": 80.141,
+          "seed": 1,
+          "priority": 1,
+          "blend": "max",
+          "params": {
+            "color": [
+              255,
+              100,
+              200,
+              50
+            ],
+            "speedHz": 2.2,
+            "width": 1000000,
+            "direction": 1,
+            "phase": 2.9531,
+            "sharpness": 2,
+            "bias": -0.2,
+            "fadeInSec": 0,
+            "fadeOutSec": 0.3
+          }
+        },
+        {
+          "id": "fx_night_bow_glow",
+          "type": "solid",
+          "fromSec": 80.141,
+          "toSec": 81.959,
           "seed": 1,
           "priority": 1,
           "blend": "max",
@@ -1827,19 +2038,18 @@
             "color": [
               255,
               120,
-              180,
-              40
+              170,
+              70
             ],
-            "speedHz": 0.5,
-            "width": 24,
-            "direction": 1
+            "fadeInSec": 0.4,
+            "fadeOutSec": 0.8
           }
         },
         {
           "id": "fx_night_twinkle",
           "type": "sparkle",
-          "fromSec": 73,
-          "toSec": 79.5,
+          "fromSec": 80.141,
+          "toSec": 81.959,
           "seed": 1,
           "priority": 1,
           "blend": "max",
@@ -1850,8 +2060,10 @@
               240,
               120
             ],
-            "rateHz": 6,
-            "density": 0.15
+            "rateHz": 1.6,
+            "density": 0.35,
+            "fadeInSec": 0.5,
+            "fadeOutSec": 0.8
           }
         }
       ]
@@ -2394,20 +2606,20 @@
               56,
               56,
               56,
-              0,
-              0,
+              56,
+              16,
               0
             ],
             "interpolationToNext": "hold"
           },
           {
             "id": "eye_l_v45_62.9_1",
-            "tSec": 66,
+            "tSec": 63.777,
             "value": [
               0,
-              0,
-              0,
-              0,
+              16,
+              56,
+              56,
               56,
               0,
               0,
@@ -2417,12 +2629,12 @@
           },
           {
             "id": "eye_l_v45_62.9_2",
-            "tSec": 66.3,
+            "tSec": 69.232,
             "value": [
               0,
-              16,
-              56,
-              56,
+              0,
+              0,
+              0,
               56,
               0,
               0,
@@ -2432,13 +2644,13 @@
           },
           {
             "id": "eye_l_v45_62.9_3",
-            "tSec": 70,
+            "tSec": 69.55,
             "value": [
               0,
-              40,
-              56,
-              56,
               16,
+              56,
+              56,
+              56,
               0,
               0,
               0
@@ -2447,11 +2659,11 @@
           },
           {
             "id": "eye_l_v45_62.9_4",
-            "tSec": 70.45,
+            "tSec": 71.05,
             "value": [
               0,
-              0,
               40,
+              56,
               56,
               16,
               0,
@@ -2462,11 +2674,11 @@
           },
           {
             "id": "eye_l_v45_62.9_5",
-            "tSec": 70.9,
+            "tSec": 71.504,
             "value": [
               0,
+              0,
               40,
-              56,
               56,
               16,
               0,
@@ -2477,11 +2689,11 @@
           },
           {
             "id": "eye_l_v45_62.9_6",
-            "tSec": 71.35,
+            "tSec": 71.959,
             "value": [
               0,
-              0,
               40,
+              56,
               56,
               16,
               0,
@@ -2492,11 +2704,11 @@
           },
           {
             "id": "eye_l_v45_62.9_7",
-            "tSec": 71.8,
+            "tSec": 72.413,
             "value": [
               0,
+              0,
               40,
-              56,
               56,
               16,
               0,
@@ -2507,11 +2719,11 @@
           },
           {
             "id": "eye_l_v45_62.9_8",
-            "tSec": 72.25,
+            "tSec": 72.868,
             "value": [
               0,
-              0,
               40,
+              56,
               56,
               16,
               0,
@@ -2522,7 +2734,22 @@
           },
           {
             "id": "eye_l_v45_62.9_9",
-            "tSec": 72.7,
+            "tSec": 73.322,
+            "value": [
+              0,
+              0,
+              40,
+              56,
+              16,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_l_v45_62.9_10",
+            "tSec": 73.777,
             "value": [
               0,
               40,
@@ -2536,28 +2763,13 @@
             "interpolationToNext": "hold"
           },
           {
-            "id": "eye_l_v45_62.9_10",
-            "tSec": 73,
+            "id": "eye_l_v45_62.9_11",
+            "tSec": 74.232,
             "value": [
               0,
               16,
               56,
               56,
-              56,
-              0,
-              0,
-              0
-            ],
-            "interpolationToNext": "hold"
-          },
-          {
-            "id": "eye_l_v45_62.9_11",
-            "tSec": 76,
-            "value": [
-              0,
-              0,
-              0,
-              0,
               56,
               0,
               0,
@@ -2567,7 +2779,22 @@
           },
           {
             "id": "eye_l_v45_62.9_12",
-            "tSec": 76.3,
+            "tSec": 78.322,
+            "value": [
+              0,
+              16,
+              56,
+              56,
+              56,
+              56,
+              16,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_l_v45_62.9_13",
+            "tSec": 78.777,
             "value": [
               0,
               16,
@@ -2581,8 +2808,38 @@
             "interpolationToNext": "hold"
           },
           {
-            "id": "eye_l_19",
-            "tSec": 79.5,
+            "id": "eye_l_v45_62.9_14",
+            "tSec": 80.141,
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              56,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_l_v45_62.9_15",
+            "tSec": 80.504,
+            "value": [
+              0,
+              16,
+              56,
+              56,
+              56,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_l_v45_62.9_16",
+            "tSec": 81.322,
             "value": [
               0,
               16,
@@ -3119,15 +3376,15 @@
               28,
               28,
               28,
-              0,
-              0,
+              28,
+              8,
               0
             ],
             "interpolationToNext": "hold"
           },
           {
             "id": "eye_r_v45_62.9_1",
-            "tSec": 66,
+            "tSec": 63.777,
             "value": [
               0,
               8,
@@ -3142,7 +3399,7 @@
           },
           {
             "id": "eye_r_v45_62.9_2",
-            "tSec": 66.3,
+            "tSec": 69.232,
             "value": [
               0,
               8,
@@ -3157,13 +3414,13 @@
           },
           {
             "id": "eye_r_v45_62.9_3",
-            "tSec": 70,
+            "tSec": 69.55,
             "value": [
               0,
-              20,
-              28,
-              28,
               8,
+              28,
+              28,
+              28,
               0,
               0,
               0
@@ -3172,11 +3429,11 @@
           },
           {
             "id": "eye_r_v45_62.9_4",
-            "tSec": 70.45,
+            "tSec": 71.05,
             "value": [
               0,
-              0,
               20,
+              28,
               28,
               8,
               0,
@@ -3187,11 +3444,11 @@
           },
           {
             "id": "eye_r_v45_62.9_5",
-            "tSec": 70.9,
+            "tSec": 71.504,
             "value": [
               0,
+              0,
               20,
-              28,
               28,
               8,
               0,
@@ -3202,11 +3459,11 @@
           },
           {
             "id": "eye_r_v45_62.9_6",
-            "tSec": 71.35,
+            "tSec": 71.959,
             "value": [
               0,
-              0,
               20,
+              28,
               28,
               8,
               0,
@@ -3217,11 +3474,11 @@
           },
           {
             "id": "eye_r_v45_62.9_7",
-            "tSec": 71.8,
+            "tSec": 72.413,
             "value": [
               0,
+              0,
               20,
-              28,
               28,
               8,
               0,
@@ -3232,11 +3489,11 @@
           },
           {
             "id": "eye_r_v45_62.9_8",
-            "tSec": 72.25,
+            "tSec": 72.868,
             "value": [
               0,
-              0,
               20,
+              28,
               28,
               8,
               0,
@@ -3247,7 +3504,22 @@
           },
           {
             "id": "eye_r_v45_62.9_9",
-            "tSec": 72.7,
+            "tSec": 73.322,
+            "value": [
+              0,
+              0,
+              20,
+              28,
+              8,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_r_v45_62.9_10",
+            "tSec": 73.777,
             "value": [
               0,
               20,
@@ -3261,23 +3533,8 @@
             "interpolationToNext": "hold"
           },
           {
-            "id": "eye_r_v45_62.9_10",
-            "tSec": 73,
-            "value": [
-              0,
-              8,
-              28,
-              28,
-              28,
-              0,
-              0,
-              0
-            ],
-            "interpolationToNext": "hold"
-          },
-          {
             "id": "eye_r_v45_62.9_11",
-            "tSec": 76,
+            "tSec": 74.232,
             "value": [
               0,
               8,
@@ -3292,7 +3549,22 @@
           },
           {
             "id": "eye_r_v45_62.9_12",
-            "tSec": 76.3,
+            "tSec": 78.322,
+            "value": [
+              0,
+              8,
+              28,
+              28,
+              28,
+              28,
+              8,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_r_v45_62.9_13",
+            "tSec": 78.777,
             "value": [
               0,
               8,
@@ -3306,8 +3578,38 @@
             "interpolationToNext": "hold"
           },
           {
-            "id": "eye_r_19",
-            "tSec": 79.5,
+            "id": "eye_r_v45_62.9_14",
+            "tSec": 80.141,
+            "value": [
+              0,
+              8,
+              28,
+              28,
+              28,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_r_v45_62.9_15",
+            "tSec": 80.504,
+            "value": [
+              0,
+              8,
+              28,
+              28,
+              28,
+              0,
+              0,
+              0
+            ],
+            "interpolationToNext": "hold"
+          },
+          {
+            "id": "eye_r_v45_62.9_16",
+            "tSec": 81.322,
             "value": [
               0,
               8,
@@ -3365,25 +3667,25 @@
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "eye_int_v45_0",
+            "id": "eye_int_v45_13.76_0",
             "tSec": 15.35,
             "value": 0.9,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "eye_int_v45_1",
+            "id": "eye_int_v45_13.76_1",
             "tSec": 15.6,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "eye_int_v45_2",
+            "id": "eye_int_v45_13.76_2",
             "tSec": 18.95,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "eye_int_v45_3",
+            "id": "eye_int_v45_13.76_3",
             "tSec": 19.2,
             "value": 0.9,
             "interpolationToNext": "smoothstep"
@@ -3473,8 +3775,26 @@
             "interpolationToNext": "smoothstep"
           },
           {
-            "id": "eye_i_smile_settle",
-            "tSec": 76.2,
+            "id": "eye_int_v45_74.232_0",
+            "tSec": 75.232,
+            "value": 0.88,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "eye_int_v45_74.232_1",
+            "tSec": 75.368,
+            "value": 0,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "eye_int_v45_74.232_2",
+            "tSec": 78.186,
+            "value": 0,
+            "interpolationToNext": "smoothstep"
+          },
+          {
+            "id": "eye_int_v45_74.232_3",
+            "tSec": 78.322,
             "value": 0.88,
             "interpolationToNext": "smoothstep"
           },
@@ -3498,27 +3818,27 @@
         {
           "id": "proj_welcome",
           "fromSec": 0.7,
-          "toSec": 3.633333,
+          "toSec": 6.5,
           "assetId": "media/welcome.svg",
           "visible": true
         },
         {
           "id": "proj_weather",
-          "fromSec": 30,
-          "toSec": 34.6,
+          "fromSec": 29.6,
+          "toSec": 34.9,
           "assetId": "media/weather_today.svg",
           "visible": true
         },
         {
           "id": "proj_detour_1",
-          "fromSec": 47,
-          "toSec": 50.3,
+          "fromSec": 43.9,
+          "toSec": 48.8,
           "assetId": "media/detour_1.svg",
           "visible": true
         },
         {
           "id": "proj_detour_2",
-          "fromSec": 50.3,
+          "fromSec": 48.8,
           "toSec": 53.6,
           "assetId": "media/detour_2.svg",
           "visible": true
@@ -3526,28 +3846,28 @@
         {
           "id": "proj_detour_3",
           "fromSec": 53.6,
-          "toSec": 57,
+          "toSec": 59.6,
           "assetId": "media/detour_3.svg",
           "visible": true
         },
         {
           "id": "proj_night_0",
           "fromSec": 63,
-          "toSec": 70,
+          "toSec": 71.05,
           "assetId": "media/aegyo_stars_1.svg",
           "visible": true
         },
         {
           "id": "proj_night_1",
-          "fromSec": 70,
-          "toSec": 73.5,
+          "fromSec": 71.05,
+          "toSec": 74.232,
           "assetId": "media/aegyo_hearts.svg",
           "visible": true
         },
         {
           "id": "proj_night_2",
-          "fromSec": 73.5,
-          "toSec": 79.5,
+          "fromSec": 74.232,
+          "toSec": 82.24,
           "assetId": "media/aegyo_stars_3.svg",
           "visible": true
         }
@@ -3570,19 +3890,19 @@
             },
             {
               "id": "proj_op_2",
-              "tSec": 1.4,
+              "tSec": 1.6,
               "value": 0.78,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_3",
-              "tSec": 3.1,
+              "tSec": 5.6,
               "value": 0.78,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_4",
-              "tSec": 3.633333,
+              "tSec": 6.5,
               "value": 0,
               "interpolationToNext": "hold"
             },
@@ -3594,67 +3914,67 @@
             },
             {
               "id": "proj_op_weather_1",
-              "tSec": 30,
+              "tSec": 30.4,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_weather_2",
-              "tSec": 34.2,
+              "tSec": 34.1,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_weather_3",
-              "tSec": 34.6,
+              "tSec": 34.9,
               "value": 0,
-              "interpolationToNext": "smoothstep"
+              "interpolationToNext": "hold"
             },
             {
               "id": "proj_op_7",
-              "tSec": 47,
+              "tSec": 43.9,
               "value": 0,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_8",
-              "tSec": 47.4,
+              "tSec": 44.7,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_9",
-              "tSec": 56.5,
+              "tSec": 58.6,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_10",
-              "tSec": 57,
+              "tSec": 59.6,
               "value": 0,
               "interpolationToNext": "hold"
             },
             {
               "id": "proj_op_11",
-              "tSec": 62.8,
+              "tSec": 63,
               "value": 0,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_12",
-              "tSec": 63.2,
+              "tSec": 63.777,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_13",
-              "tSec": 79.1,
+              "tSec": 81.24,
               "value": 0.85,
               "interpolationToNext": "smoothstep"
             },
             {
               "id": "proj_op_14",
-              "tSec": 79.5,
+              "tSec": 82.24,
               "value": 0,
               "interpolationToNext": "hold"
             }
@@ -3742,8 +4062,8 @@
       },
       {
         "id": "aegyo_sparkle",
-        "fromSec": 72.2,
-        "toSec": 78.8,
+        "fromSec": 78.322,
+        "toSec": 82.24,
         "assetId": "media/sfx_sparkle.wav",
         "mediaOffsetSec": 0,
         "gain": 0.28,
@@ -3765,8 +4085,8 @@
       },
       {
         "id": "detour_chime",
-        "fromSec": 47,
-        "toSec": 49.2,
+        "fromSec": 43.9,
+        "toSec": 46.1,
         "assetId": "media/sfx_detour_chime.mp3",
         "mediaOffsetSec": 0,
         "gain": 3,
@@ -3776,10 +4096,10 @@
         "nativeRate": true
       },
       {
-        "id": "blink_sfx_0",
-        "fromSec": 8.42,
-        "toSec": 9.72,
-        "assetId": "media/sfx_blink_ui.mp3",
+        "id": "construction_caution",
+        "fromSec": 35.147,
+        "toSec": 37.307,
+        "assetId": "media/sfx_caution.mp3",
         "mediaOffsetSec": 0,
         "gain": 1,
         "fadeInSec": 0,
@@ -3788,12 +4108,77 @@
         "nativeRate": true
       },
       {
-        "id": "blink_sfx_1",
-        "fromSec": 10.92,
-        "toSec": 12.22,
-        "assetId": "media/sfx_blink_ui.mp3",
+        "id": "bgm_ambient",
+        "fromSec": 0,
+        "toSec": 92.24,
+        "assetId": "media/bgm_comedy_cartoon.mp3",
         "mediaOffsetSec": 0,
-        "gain": 1,
+        "gain": 0.5,
+        "fadeInSec": 1.5,
+        "fadeOutSec": 1.5,
+        "loop": true,
+        "nativeRate": true,
+        "gainTrack": {
+          "kind": "numeric",
+          "keys": [
+            {
+              "id": "amb_gain_0",
+              "tSec": 61,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_gain_1",
+              "tSec": 63,
+              "value": 0.35,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_gain_2",
+              "tSec": 82.24,
+              "value": 0.35,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_gain_3",
+              "tSec": 84.5,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            }
+          ]
+        }
+      },
+      {
+        "id": "bgm_night",
+        "fromSec": 61,
+        "toSec": 84.24,
+        "assetId": "media/bgm_night_dance.mp3",
+        "mediaOffsetSec": 49,
+        "gain": 0.25,
+        "fadeInSec": 2,
+        "fadeOutSec": 2,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "blink_sfx_0",
+        "fromSec": 8.435,
+        "toSec": 8.735,
+        "assetId": "media/sfx_eye_blink_confirm.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "blink_sfx_1",
+        "fromSec": 10.935,
+        "toSec": 11.235,
+        "assetId": "media/sfx_eye_blink_confirm.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 4,
         "fadeInSec": 0,
         "fadeOutSec": 0,
         "loop": false,
@@ -3853,9 +4238,9 @@
         "type": "screen_button",
         "payload": {
           "show": 12.166667,
-          "pressDown": 13.75,
-          "hold": 13.95,
-          "release": 14.15,
+          "pressDown": 13.7,
+          "hold": 13.815,
+          "release": 13.835,
           "hide": 14.5,
           "gone": 15
         }
@@ -3878,7 +4263,7 @@
       },
       {
         "id": "mark_detour_route",
-        "tSec": 47,
+        "tSec": 43.9,
         "type": "detour_route",
         "payload": {
           "label": "우측 골목 진입 시도 → 공사로 막힘 → 직진 안내"

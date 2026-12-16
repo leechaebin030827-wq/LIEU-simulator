@@ -22,8 +22,11 @@ it('formats eyes with per-side dimming and blanks an eye that is off', () => {
 
 it('keeps the ring within the power budget and the 35% cap', () => {
   const dim = lightLines(state({}, [40, 0, 0, 0])).ring;
-  expect(dim).toMatch(/^RING [0-9A-F]{192}$/);
-  expect(dim.slice(5, 7)).toBe('0E'); // 40 x 0.35
+  expect(dim).toMatch(/^RING [0-9A-F]{192} \d+$/);
+  expect(dim.slice(5, 7)).toBe('28'); // full-resolution 40; the firmware applies the scale
+  expect(dim.split(' ')[2]).toBe('3500'); // 0.35 cap, well inside the current budget
+  const bright = lightLines(state({}, [255, 255, 255, 255])).ring;
+  expect(Number(bright.split(' ')[2]) / 10000 * 96 * 255 * 20 / 255).toBeLessThanOrEqual(400.5);
   const full = limitRing(new Array(96).fill(255), 0.35, 400);
   expect(full.reduce((a, b) => a + b, 0) * 20 / 255).toBeLessThanOrEqual(400);
 });

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { useStore, assetKind } from '../store';
 import { downwardFloorHit } from '../engine/projection';
 import { frame } from './runtime';
+import { stillImageUrl } from '../runtime/svgStill';
 
 /** All optical numbers are PREVIEW assumptions: lens position/aim/throw ratio are UNKNOWN on the real unit. */
 export const PROJ_DEFAULTS = {
@@ -40,7 +41,8 @@ function loadMedia(url: string, mime: string, onReady: () => void): Media | null
       c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
       m.tex = new THREE.CanvasTexture(c); m.tex.colorSpace = THREE.SRGBColorSpace; m.aspect = w / h; onReady();
     };
-    img.src = url;
+    // An animated SVG drawn to a canvas renders its time-0 frame (blank): draw the still version instead.
+    void stillImageUrl(url, mime).then((still) => { img.src = still; });
     return m;
   }
   return null;

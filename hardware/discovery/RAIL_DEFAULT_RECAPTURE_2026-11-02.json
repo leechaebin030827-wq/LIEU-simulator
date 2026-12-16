@@ -1,0 +1,21 @@
+{
+  "schema": "lieu.rail-range-recapture/v1",
+  "date": "2026-11-02",
+  "source": "user held the rail at the monitor end, the default and the audience end (5 s or more each) while the rail position was logged from STAGE7 TEL lines on COM3 with torque off",
+  "controller": "LIEU-STAGE7 timeline-calibrated-sync",
+  "axes": {
+    "rail": { "id": 4, "min": -1282, "center": 335, "max": 6396, "maxStep": 7678, "previous": { "min": -2528, "center": 236, "max": 4107 } }
+  },
+  "plateaus": [
+    { "what": "all the way toward the monitor (railX -0.04 m)", "raw": "6396-6397", "heldSec": 6.5 },
+    { "what": "default (railX -0.12 m)", "raw": "335-336", "heldSec": 6.5 },
+    { "what": "all the way toward the audience (railX -0.14 m)", "raw": -1282, "heldSec": 14 }
+  ],
+  "turnFix": "Before this capture the motor power was cycled after the rail had been moved about two turns by hand; the firmware's power-up turn check then read the rail two turns high (7055 instead of -1137) and it was repaired with 'TURNFIX RAIL -2' (no motion). The values above were read after that repair.",
+  "earlierAttempts": [
+    "Earlier the same day the default (467) and the monitor end (5434, then 6283) were read during single holds; the rail was not pushed all the way then. Superseded by this capture."
+  ],
+  "notes": [
+    "The ends are the physical ends: scenario moves to -0.04 m or -0.14 m drive the rail right up to them."
+  ]
+}

@@ -1,7 +1,9 @@
 node_modules
 dist
-.DS_Store
 *.log
+backups/LIEU_U2D2_WORKING_2026-11-02.zip
+backups/LIEU_WORKING_2026-11-03_0503.zip
+.DS_Store
 *.bak
 exports/
 .claude/settings.local.json

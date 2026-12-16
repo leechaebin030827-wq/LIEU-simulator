@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { projectorMinimap } from './projectorMinimap';
 import { useStore } from '../store';
 import { computeStageMatrices } from '../engine/rig';
 import { frame, shell } from './runtime';
@@ -414,11 +415,11 @@ export function Machine({ previewPaused = false }: { previewPaused?: boolean }) 
     // The source video is 30 fps. Redrawing the full-HD compositing canvas at
     // 60+ fps doubles work without adding a frame. While paused, redraw only
     // on a seek/source change plus a slow heartbeat for late-loading fonts.
-    const drawScreen = s.playing
+    const drawScreen = s.playing || s.preparing // preparing: the loading indicator animates
       ? now - lastScreenDrawAt.current >= 1000 / 30
       : screenSource !== lastScreenSource.current || screenSig !== lastScreenSig.current || now - lastScreenDrawAt.current >= 1000;
     if (drawScreen) {
-      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec) });
+      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: projectorMinimap(st, s.playing), preparing: s.preparing });
       const loopCue = s.seq.tracks.events.find((e) => e.type === 'screen_loop_transition');
       if (loopCue) {
         const p = loopCue.payload as { from: number; mid?: number; blackFrom?: number; blackUntil?: number; to: number };

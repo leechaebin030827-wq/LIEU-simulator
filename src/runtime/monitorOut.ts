@@ -1,7 +1,6 @@
 import { extScreen } from './projectorOut';
 import { useStore } from '../store';
 import { hardwareOutputsEnabled, subscribeHardwareOutputs } from './outputGate';
-import { getHwStatus } from './hardware';
 
 export const SCREEN_CHANNEL = 'lieu-passenger-screen';
 
@@ -14,7 +13,9 @@ let unsubscribeMode: (() => void) | null = null;
 type MonitorModeMessage = { type: 'output-mode'; active: boolean };
 
 function refreshMonitorMode() {
-  const next = hardwareOutputsEnabled() && useStore.getState().playing;
+  // Preparing (robot gliding to the start pose) shows the dimmed loading picture on the TV too.
+  const { playing, preparing } = useStore.getState();
+  const next = hardwareOutputsEnabled() && (playing || preparing);
   if (next === monitorActive) return;
   monitorActive = next;
   (window as Window & { __lieuHardwarePlaybackActive?: boolean }).__lieuHardwarePlaybackActive = next;
@@ -32,7 +33,7 @@ export function startMonitorBroadcast(canvas: HTMLCanvasElement) {
   (window as Window & { __lieuHardwarePlaybackActive?: boolean }).__lieuHardwarePlaybackActive = false;
   unsubscribeMode = subscribeHardwareOutputs(refreshMonitorMode);
   const unsubscribeStore = useStore.subscribe((state, previous) => {
-    if (state.playing !== previous.playing) refreshMonitorMode();
+    if (state.playing !== previous.playing || state.preparing !== previous.preparing) refreshMonitorMode();
   });
   const stop = unsubscribeMode;
   unsubscribeMode = () => { stop?.(); unsubscribeStore(); };
@@ -59,7 +60,6 @@ export function startMonitorBroadcast(canvas: HTMLCanvasElement) {
  * while the projector keeps receiving only projection graphics on black.
  */
 export async function openMonitorWindow() {
-  if (!getHwStatus().connected) return;
   // Open synchronously while the button click still owns browser user
   // activation. Awaiting the display-permission result first makes Safari and
   // some Chromium popup policies silently block the output window.

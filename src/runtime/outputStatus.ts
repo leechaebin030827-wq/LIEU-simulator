@@ -13,7 +13,14 @@ export type OutputReport = {
   showing: boolean;         // something is on screen (not the idle black)
   detail: string;           // e.g. the clip shown, or "direct"/"fallback" source
   videoDropped?: number;    // for a video clip: decoder dropped frames so far
+  screen?: string;          // which display the window is on (see screenKey)
 };
+
+/** Identifies the display this window is on (its position and size in the multi-screen desktop). */
+export function screenKey(): string {
+  const s = window.screen as Screen & { availLeft?: number; availTop?: number };
+  return `${s.availLeft ?? 0},${s.availTop ?? 0},${s.width}x${s.height}`;
+}
 export type OutputSeen = OutputReport & { at: number };
 
 /** Output window side: call every frame you draw; reports once a second. */
@@ -22,10 +29,21 @@ export function startOutputReporter(kind: OutputKind, snapshot: () => Omit<Outpu
   const ch = new BroadcastChannel(OUTPUT_STATUS_CHANNEL);
   let frames = 0;
   const id = window.setInterval(() => {
-    ch.postMessage({ kind, fps: frames, ...snapshot() } satisfies OutputReport);
+    ch.postMessage({ kind, fps: frames, screen: screenKey(), ...snapshot() } satisfies OutputReport);
     frames = 0;
   }, 1000);
   return { frame: () => { frames++; }, stop: () => { window.clearInterval(id); ch.close(); } };
+}
+
+/**
+ * Editor side: no real projector output. A projector that projects is a fullscreen projector
+ * window, reporting, on a different display than the TV window (with only the TV attached, the
+ * projector window lands on the TV).
+ */
+export function projectorMissing(now = performance.now()): boolean {
+  const proj = outputStatus('projector'), tv = outputStatus('monitor');
+  if (!proj || now - proj.at > 2500 || !proj.fullscreen) return true;
+  return !!tv && now - tv.at <= 2500 && tv.screen === proj.screen;
 }
 
 /** Editor side: latest report per output window. */

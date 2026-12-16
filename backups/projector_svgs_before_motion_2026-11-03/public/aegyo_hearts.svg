@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <rect width="1024" height="512" fill="#000"/>
+  <defs>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="spark" d="M0-24C2-7 7-2 24 0C7 2 2 7 0 24C-2 7-7 2-24 0C-7-2-2-7 0-24Z"/>
+    <path id="heart" d="M0 36C-44 6-62-16-62-38C-62-58-46-72-28-72C-15-72-5-65 0-54C5-65 15-72 28-72C46-72 62-58 62-38C62-16 44 6 0 36Z"/>
+  </defs>
+  <g filter="url(#glow)">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-20.46 281.6;20.46 51.2" dur="4.09s" begin="-2s" repeatCount="indefinite"/>
+    <g transform="translate(711.64 0) scale(0.18)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.76;0.76;0" keyTimes="0;0.2;0.7;1" dur="4.09s" begin="-2s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;2.44 281.6;-2.44 51.2" dur="4.67s" begin="-3.25s" repeatCount="indefinite"/>
+    <g transform="translate(646.13 0) scale(0.21)">
+      <use href="#heart" fill="#ffb3d9" opacity="0">
+        <animate attributeName="opacity" values="0;0.86;0.86;0" keyTimes="0;0.2;0.7;1" dur="4.67s" begin="-3.25s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;2.49 281.6;-2.49 51.2" dur="3.61s" begin="-2.42s" repeatCount="indefinite"/>
+    <g transform="translate(762.14 0) scale(0.27)">
+      <use href="#heart" fill="#ffd1e8" opacity="0">
+        <animate attributeName="opacity" values="0;0.92;0.92;0" keyTimes="0;0.2;0.7;1" dur="3.61s" begin="-2.42s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-12.59 281.6;12.59 51.2" dur="2.75s" begin="-0.02s" repeatCount="indefinite"/>
+    <g transform="translate(213.41 0) scale(0.28)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;0.2;0.7;1" dur="2.75s" begin="-0.02s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-14.86 281.6;14.86 51.2" dur="3.43s" begin="-0.57s" repeatCount="indefinite"/>
+    <g transform="translate(241.07 0) scale(0.35)">
+      <use href="#heart" fill="#ff7eb6" opacity="0">
+        <animate attributeName="opacity" values="0;0.83;0.83;0" keyTimes="0;0.2;0.7;1" dur="3.43s" begin="-0.57s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-10.12 281.6;10.12 51.2" dur="3.64s" begin="-2.16s" repeatCount="indefinite"/>
+    <g transform="translate(298.4 0) scale(0.27)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.97;0.97;0" keyTimes="0;0.2;0.7;1" dur="3.64s" begin="-2.16s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;22.49 281.6;-22.49 51.2" dur="3.65s" begin="-0.39s" repeatCount="indefinite"/>
+    <g transform="translate(763.06 0) scale(0.23)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.88;0.88;0" keyTimes="0;0.2;0.7;1" dur="3.65s" begin="-0.39s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;21.86 281.6;-21.86 51.2" dur="3.51s" begin="-2.54s" repeatCount="indefinite"/>
+    <g transform="translate(296.95 0) scale(0.28)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.79;0.79;0" keyTimes="0;0.2;0.7;1" dur="3.51s" begin="-2.54s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;3.41 281.6;-3.41 51.2" dur="4.2s" begin="-0.88s" repeatCount="indefinite"/>
+    <g transform="translate(292.04 0) scale(0.2)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.75;0.75;0" keyTimes="0;0.2;0.7;1" dur="4.2s" begin="-0.88s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-5 281.6;5 51.2" dur="3.9s" begin="-0.72s" repeatCount="indefinite"/>
+    <g transform="translate(726.77 0) scale(0.22)">
+      <use href="#heart" fill="#ff7eb6" opacity="0">
+        <animate attributeName="opacity" values="0;0.82;0.82;0" keyTimes="0;0.2;0.7;1" dur="3.9s" begin="-0.72s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;3.38 281.6;-3.38 51.2" dur="4.49s" begin="-3.51s" repeatCount="indefinite"/>
+    <g transform="translate(355.48 0) scale(0.34)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.96;0.96;0" keyTimes="0;0.2;0.7;1" dur="4.49s" begin="-3.51s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-1.61 281.6;1.61 51.2" dur="3.63s" begin="-2.85s" repeatCount="indefinite"/>
+    <g transform="translate(349.91 0) scale(0.33)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.91;0.91;0" keyTimes="0;0.2;0.7;1" dur="3.63s" begin="-2.85s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;19.43 281.6;-19.43 51.2" dur="2.86s" begin="-0.81s" repeatCount="indefinite"/>
+    <g transform="translate(427.72 0) scale(0.38)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.81;0.81;0" keyTimes="0;0.2;0.7;1" dur="2.86s" begin="-0.81s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;16.94 281.6;-16.94 51.2" dur="3.9s" begin="-3.43s" repeatCount="indefinite"/>
+    <g transform="translate(140.19 0) scale(0.24)">
+      <use href="#heart" fill="#ff7eb6" opacity="0">
+        <animate attributeName="opacity" values="0;0.99;0.99;0" keyTimes="0;0.2;0.7;1" dur="3.9s" begin="-3.43s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-24.97 281.6;24.97 51.2" dur="4.01s" begin="-3.62s" repeatCount="indefinite"/>
+    <g transform="translate(355.94 0) scale(0.24)">
+      <use href="#heart" fill="#ff7eb6" opacity="0">
+        <animate attributeName="opacity" values="0;0.81;0.81;0" keyTimes="0;0.2;0.7;1" dur="4.01s" begin="-3.62s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;13.07 281.6;-13.07 51.2" dur="4.49s" begin="-4.18s" repeatCount="indefinite"/>
+    <g transform="translate(766.54 0) scale(0.36)">
+      <use href="#heart" fill="#ffd1e8" opacity="0">
+        <animate attributeName="opacity" values="0;0.81;0.81;0" keyTimes="0;0.2;0.7;1" dur="4.49s" begin="-4.18s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-21.98 281.6;21.98 51.2" dur="4.01s" begin="-3.19s" repeatCount="indefinite"/>
+    <g transform="translate(463.73 0) scale(0.34)">
+      <use href="#heart" fill="#ffb3d9" opacity="0">
+        <animate attributeName="opacity" values="0;0.94;0.94;0" keyTimes="0;0.2;0.7;1" dur="4.01s" begin="-3.19s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;8.28 281.6;-8.28 51.2" dur="4.09s" begin="-1.05s" repeatCount="indefinite"/>
+    <g transform="translate(712.74 0) scale(0.2)">
+      <use href="#heart" fill="#ffb3d9" opacity="0">
+        <animate attributeName="opacity" values="0;0.77;0.77;0" keyTimes="0;0.2;0.7;1" dur="4.09s" begin="-1.05s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-26.95 281.6;26.95 51.2" dur="2.82s" begin="-2.07s" repeatCount="indefinite"/>
+    <g transform="translate(341.67 0) scale(0.3)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.88;0.88;0" keyTimes="0;0.2;0.7;1" dur="2.82s" begin="-2.07s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-24.23 281.6;24.23 51.2" dur="2.79s" begin="-0.04s" repeatCount="indefinite"/>
+    <g transform="translate(562.86 0) scale(0.35)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.86;0.86;0" keyTimes="0;0.2;0.7;1" dur="2.79s" begin="-0.04s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;10.96 281.6;-10.96 51.2" dur="4.67s" begin="-2.14s" repeatCount="indefinite"/>
+    <g transform="translate(767.29 0) scale(0.35)">
+      <use href="#heart" fill="#ff9ccf" opacity="0">
+        <animate attributeName="opacity" values="0;0.87;0.87;0" keyTimes="0;0.2;0.7;1" dur="4.67s" begin="-2.14s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;6.32 281.6;-6.32 51.2" dur="4.56s" begin="-1.37s" repeatCount="indefinite"/>
+    <g transform="translate(161.44 0) scale(0.17)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.71;0.71;0" keyTimes="0;0.2;0.7;1" dur="4.56s" begin="-1.37s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;-27.13 281.6;27.13 51.2" dur="4.05s" begin="-0.24s" repeatCount="indefinite"/>
+    <g transform="translate(619.67 0) scale(0.35)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.85;0.85;0" keyTimes="0;0.2;0.7;1" dur="4.05s" begin="-0.24s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;23.77 281.6;-23.77 51.2" dur="4.58s" begin="-2.49s" repeatCount="indefinite"/>
+    <g transform="translate(438.09 0) scale(0.26)">
+      <use href="#heart" fill="#ffd1e8" opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.2;0.7;1" dur="4.58s" begin="-2.49s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;6.49 281.6;-6.49 51.2" dur="3.78s" begin="-0.29s" repeatCount="indefinite"/>
+    <g transform="translate(818.33 0) scale(0.28)">
+      <use href="#heart" fill="#ff7eb6" opacity="0">
+        <animate attributeName="opacity" values="0;0.78;0.78;0" keyTimes="0;0.2;0.7;1" dur="3.78s" begin="-0.29s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 552;24.48 281.6;-24.48 51.2" dur="4.17s" begin="-3.21s" repeatCount="indefinite"/>
+    <g transform="translate(644.17 0) scale(0.31)">
+      <use href="#heart" fill="#ff6fa8" opacity="0">
+        <animate attributeName="opacity" values="0;0.71;0.71;0" keyTimes="0;0.2;0.7;1" dur="4.17s" begin="-3.21s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+    <circle cx="329.57" cy="216.24" r="5.78" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.48s" begin="-1.04s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="261.42" cy="327.07" r="5.14" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="3.02s" begin="-0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="394.76" cy="101.8" r="5.67" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="1.8s" begin="-2.68s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="486.1" cy="217.47" r="4.64" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.92s" begin="-2.89s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="747.63" cy="368.86" r="3.91" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.01s" begin="-2.9s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(149.88 421.98) scale(0.61)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="2.95s" begin="-0.34s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="5.91s" begin="-0.34s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(153.43 101.69) scale(0.33)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="2.55s" begin="-1.41s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="5.11s" begin="-1.41s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="360.44" cy="112.79" r="5.01" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.49s" begin="-1.86s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(700.38 423.78) scale(0.52)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="3.16s" begin="-2.4s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="6.33s" begin="-2.4s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="730.96" cy="283.53" r="3.76" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.21s" begin="-0.27s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(176.69 323.3) scale(0.45)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="2.58s" begin="-2.24s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="5.17s" begin="-2.24s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="587.47" cy="48.06" r="3.6" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.2s" begin="-2s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(275.15 78) scale(0.54)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="1.85s" begin="-2.48s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="3.7s" begin="-2.48s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="766.08" cy="314.93" r="4.38" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.5s" begin="-0.45s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="899.69" cy="266.43" r="2.7" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="1.95s" begin="-1.49s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="356.77" cy="294.64" r="4.11" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="3.04s" begin="-2.24s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(792.83 191.46) scale(0.4)">
+      <use href="#spark" fill="#ffe3f1" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="3.37s" begin="-2s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="6.74s" begin="-2s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="903.44" cy="226.56" r="5.5" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="1.83s" begin="-2.34s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="189.2" cy="310.53" r="5.99" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="2.75s" begin="-1.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="455.5" cy="185.34" r="4.12" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="3.26s" begin="-2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="112.51" cy="445.78" r="2.64" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="1.86s" begin="-2.97s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="268.5" cy="438.96" r="5.57" fill="#ffc2e2" opacity="0">
+      <animate attributeName="opacity" values="0;0.8;0.28;0.8;0" dur="3.11s" begin="-2.68s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>

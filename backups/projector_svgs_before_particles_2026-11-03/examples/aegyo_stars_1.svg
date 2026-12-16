@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <rect width="1024" height="512" fill="#000"/>
+  <defs><path id="spark" d="M0-24C3-6 6-3 24 0C6 3 3 6 0 24C-3 6-6 3-24 0C-6-3-3-6 0-24Z"/></defs>
+  <g fill="#fff">
+    <use href="#spark" transform="translate(512 256) scale(8)"/>
+    <use href="#spark" transform="translate(250 150) scale(3.4)"/>
+    <use href="#spark" transform="translate(790 370) scale(3)"/>
+  </g>
+</svg>

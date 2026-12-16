@@ -37,7 +37,7 @@ export const PREVIEW_LIMITS = {
   // The measured yaw travel is asymmetric around physical front. Keep the
   // commissioned left margin at -70°, while allowing the verified +90° right pose.
   yawY: { range: [-70, 90] as [number, number], maxVel: 60.5, maxAcc: 270, unit: '°' },
-  // The joy-spin wobble rocks -15/+15 deg in ~0.85 s (peaks ~57 deg/s, ~285 deg/s^2).
+  // The joy-spin wobble rocks -12/+12 deg in ~0.85 s (peaks ~57 deg/s, ~285 deg/s^2).
   tiltZ: { range: [-15, 15] as [number, number], maxVel: 60, maxAcc: 300, unit: '°' },
 } as const;
 export type MotionKey = keyof typeof PREVIEW_LIMITS;

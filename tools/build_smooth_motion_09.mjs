@@ -31,9 +31,12 @@ const GESTURES = [
     bodyYaw: [[32, 0], [34.5, 30], [35.5, 30], [40.5, -30], [41.5, -30], [44, 0]],
     yawY: [[32, 0], [34.5, 30], [35.5, 30], [40.5, -30], [41.5, -30], [44, 0]],
   }],
-  ['다가가서 끄덕', 45, {
-    railX: [[45, -0.12], [49, -0.08], [51, -0.08], [55, -0.12]],
-    tiltZ: [[49, 0], [49.7, -6], [50.5, 0]],
+  // The rail legs take 5.8 s each: since the rail range was re-captured out to its physical ends,
+  // 0.04 m is ~3030 raw, and anything shorter peaks above 65% of the firmware's rail speed cap.
+  // The nod follows the arrival.
+  ['다가가서 끄덕', 44.2, {
+    railX: [[44.2, -0.12], [50, -0.08], [51.6, -0.08], [57.4, -0.12]],
+    tiltZ: [[50, 0], [50.7, -6], [51.5, 0]],
   }],
 ];
 

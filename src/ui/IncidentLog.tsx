@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { Section } from './widgets';
 import { INCIDENT_LABEL, clearIncidents, formatIncident, incidents, subscribeIncidents, type IncidentKind } from '../runtime/incidents';
+import { formatHwReport } from '../runtime/hardware';
+import { CopyButton } from './Hardware';
 
 // Problems with the robot link or the board in red, the rest (video/clock hitches) in amber.
 const SEVERE = new Set<IncidentKind>(['link-release', 'board-silent', 'video-wait', 'page-stall']);
@@ -9,10 +11,10 @@ const SEVERE = new Set<IncidentKind>(['link-release', 'board-silent', 'video-wai
 export function IncidentLog() {
   const list = useSyncExternalStore(subscribeIncidents, incidents, incidents);
   const rows = [...list].reverse();
-  const copy = () => { void navigator.clipboard?.writeText(list.map(formatIncident).join('\n')); };
   return (
-    <Section title={`문제 기록 (${list.length})`} right={<span style={{ display: 'flex', gap: 6 }}>
-      <button className="linkbtn" disabled={!list.length} onClick={copy}>복사</button>
+    <Section title={`문제 기록 (${list.length})`} right={<span style={{ display: 'flex', gap: 10 }}>
+      <CopyButton text={() => list.map(formatIncident).join('\n')} disabled={!list.length} />
+      <CopyButton text={formatHwReport} label="하드웨어 상태 포함 복사" title="하드웨어 연결 상태 · 메시지 기록 · 문제 기록을 한 번에 복사" />
       <button className="linkbtn" disabled={!list.length} onClick={clearIncidents}>지우기</button>
     </span>}>
       {!rows.length && <div className="dim small">아직 문제가 없습니다. 재생 중 끊김·지연·오류가 생기면 영상 프레임과 시간이 여기에 남습니다.</div>}

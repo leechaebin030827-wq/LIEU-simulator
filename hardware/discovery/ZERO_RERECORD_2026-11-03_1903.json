@@ -1,0 +1,15 @@
+{
+  "schema": "lieu.zero-recorded/v1",
+  "date": "2026-11-03 19:03",
+  "source": "User asked to keep the robot's current pose as the 0 from now on (torque off, motors had lost power). tools/record_zero.ps1 set each motor's Homing Offset (address 20, EEPROM) so this pose reads the SAFE_RAW centers; public/zero-reference.json updated.",
+  "offsetFromPrevious0": {
+    "yaw":  { "raw": -368, "approx": "-5.9 deg yawY (assumes the robot was within half a motor turn of the old 0; read was -23621 = 6 lost turns - 368)" },
+    "tilt": { "raw": 30,   "approx": "-2.3 deg tiltZ (forward)" },
+    "body": { "raw": 142,  "approx": "+3.6 deg bodyYaw" },
+    "rail": { "raw": 809,  "approx": "about 16 mm toward the monitor (old railX -0.104)" }
+  },
+  "homingBefore": { "yaw": -25346, "tilt": 25, "body": -3870, "rail": -1118 },
+  "homingAfter":  { "yaw": -402,   "tilt": -5, "body": -4012, "rail": -1927 },
+  "readsNow": { "yaw": 1323, "tilt": 2038, "body": -1697, "rail": 1177 },
+  "limits": "Yaw/tilt/body travel windows move with the 0 (same raw numbers, as on 2026-11-02). The rail ends are hard stops and stayed physically put, so in the new frame they read -1898 (audience) / 4638 (monitor); SAFE_RAW.rail and the controller's RAIL row were updated."
+}

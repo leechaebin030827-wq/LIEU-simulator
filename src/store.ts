@@ -36,6 +36,8 @@ type State = {
   past: LieuSequence[];
   future: LieuSequence[];
   dirtyAudio: number; // bumps when audio needs rescheduling
+  /** Play was pressed and the robot is still gliding to the start pose (see setPlayGate). */
+  preparing: boolean;
   view: { showPivots: boolean; showFrustum: boolean; showBeam: boolean; opaqueMaterials: boolean; cutaway: boolean; showLedGlow: boolean; outerHalo: boolean; eyeColor: string; bloom: boolean; showAxes: boolean; hideMachine: boolean };
 };
 
@@ -86,11 +88,19 @@ let evaluated: { seq: LieuSequence; t: number; live: LiveOverride; value: Desire
 
 let lastCoalesce = { key: '', at: 0 };
 
+/**
+ * Set by the transport: called on play with the start time. A promise means "wait for it" (the robot
+ * glides to the start pose; true = go, false = stay stopped); null means play at once.
+ */
+let playGate: ((tSec: number) => Promise<boolean> | null) | null = null;
+let playCancel: (() => void) | null = null;
+export const setPlayGate = (gate: typeof playGate, cancel: typeof playCancel) => { playGate = gate; playCancel = cancel; };
+
 export const useStore = create<State & Actions>((set, get) => ({
   seq: emptySequence('Untitled'),
   rig: defaultRig(),
   assets: {}, blobs: {},
-  tSec: 0, playing: false, loop: false, speed: 1,
+  tSec: 0, playing: false, preparing: false, loop: false, speed: 1,
   autoKey: false, snapFps: 30, live: {},
   selectedLeds: [], selKeys: [], selClip: null, selNode: null, clipboard: null, eventLog: [],
   past: [], future: [], dirtyAudio: 0,
@@ -112,9 +122,19 @@ export const useStore = create<State & Actions>((set, get) => ({
     set({ tSec: nt, ...(fromTransport ? {} : { live: {} }) });
     if (!fromTransport) set((s) => ({ dirtyAudio: s.dirtyAudio + 1 }));
   },
-  play: () => { const { tSec, seq } = get(); if (tSec >= seq.durationSec - 1e-6) set({ tSec: 0 }); set((s) => ({ playing: true, speed: 1, live: {}, dirtyAudio: s.dirtyAudio + 1 })); },
-  pause: () => set((s) => ({ playing: false, dirtyAudio: s.dirtyAudio + 1 })),
-  stop: () => set((s) => ({ playing: false, tSec: 0, live: {}, dirtyAudio: s.dirtyAudio + 1 })),
+  play: () => {
+    const { tSec, seq, playing, preparing } = get();
+    if (playing || preparing) return;
+    if (tSec >= seq.durationSec - 1e-6) set({ tSec: 0 });
+    const start = () => set((s) => ({ playing: true, preparing: false, speed: 1, live: {}, dirtyAudio: s.dirtyAudio + 1 }));
+    const ready = playGate?.(get().tSec);
+    if (!ready) { start(); return; }
+    // The robot glides to the start pose first; the screen dims meanwhile. Pause/stop cancels.
+    set({ preparing: true });
+    void ready.then((ok) => { if (!get().preparing) return; if (ok) start(); else set({ preparing: false }); });
+  },
+  pause: () => { if (get().preparing) { set({ preparing: false }); playCancel?.(); return; } set((s) => ({ playing: false, dirtyAudio: s.dirtyAudio + 1 })); },
+  stop: () => { if (get().preparing) { set({ preparing: false }); playCancel?.(); } set((s) => ({ playing: false, tSec: 0, live: {}, dirtyAudio: s.dirtyAudio + 1 })); },
   toggleLoop: () => get().patchSeq((s) => { s.loop = !s.loop; }),
   // Exhibition playback is deliberately locked to the monitor video's native
   // speed. Keeping the action for project compatibility avoids stale callers.

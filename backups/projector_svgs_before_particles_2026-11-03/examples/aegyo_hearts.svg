@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <rect width="1024" height="512" fill="#000"/>
+  <defs><path id="heart" d="M0 36C-44 6-62-16-62-38C-62-58-46-72-28-72C-15-72-5-65 0-54C5-65 15-72 28-72C46-72 62-58 62-38C62-16 44 6 0 36Z"/></defs>
+  <use href="#heart" transform="translate(512 228) scale(2.5)" fill="#fff"/>
+  <text x="512" y="462" fill="#fff" font-size="84" font-weight="800" text-anchor="middle" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Arial, sans-serif">좋아요 좋아요~</text>
+</svg>

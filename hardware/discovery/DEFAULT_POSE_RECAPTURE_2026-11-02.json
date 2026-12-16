@@ -1,0 +1,17 @@
+{
+  "schema": "lieu.default-pose/v1",
+  "date": "2026-11-02",
+  "source": "user asked to save the robot's current pose as the default; read from STAGE7 TEL lines on COM3 with torque off",
+  "controller": "LIEU-STAGE7 timeline-calibrated-sync",
+  "telemetrySample": "TEL mode=OFF rx=4 p=1323,2038,-1697,236 torque=0000",
+  "axes": {
+    "yaw":  { "id": 1, "previousCenter": 1692, "center": 1323, "delta": -369, "min": -3731, "max": 8174 },
+    "tilt": { "id": 2, "previousCenter": 2055, "center": 2038, "delta": -17, "min": 1812, "max": 2231 },
+    "body": { "id": 3, "previousCenter": 2184, "center": -1697, "delta": -3881, "min": -8954, "max": 5431 },
+    "rail": { "id": 4, "previousCenter": 242, "center": 236, "delta": -6, "min": -2528, "max": 4107 }
+  },
+  "notes": [
+    "Limits were moved by the same delta as the center, so travel around the default is unchanged.",
+    "Body read -1697, almost one motor turn (4096) below its power-up range: the multi-turn count is only kept while the motors stay powered. After a motor power cycle Body will read about 2399 at this same pose."
+  ]
+}

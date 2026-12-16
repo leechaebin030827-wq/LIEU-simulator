@@ -1,16 +1,11 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
 import { useStore } from '../store';
 import { SCREEN_H, SCREEN_W, screenOut } from '../three/screenOut';
 import { DevOverlay } from './DevOverlay';
-import { getHwStatus, subscribeHw } from '../runtime/hardware';
-import { hardwareOutputsEnabled, subscribeHardwareOutputs } from '../runtime/outputGate';
 
-/** Full-screen mirror only during physical playback; preview stays in the 3D editor. */
+/** Full-screen mirror shown on this display while scenario 08 is playing. */
 export function FinalMonitor() {
-  const playingFinal = useStore((s) => s.playing && s.seq.id === '08_exhibition_final');
-  const hardwareConnected = useSyncExternalStore(subscribeHw, () => getHwStatus().connected, () => false);
-  const outputsEnabled = useSyncExternalStore(subscribeHardwareOutputs, hardwareOutputsEnabled, () => false);
-  const active = playingFinal && hardwareConnected && outputsEnabled;
+  const active = useStore((s) => (s.playing || s.preparing) && s.seq.id === '08_exhibition_final');
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

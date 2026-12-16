@@ -1,6 +1,5 @@
 import { useStore, assetKind } from '../store';
 import { hardwareOutputsEnabled } from './outputGate';
-import { getHwStatus } from './hardware';
 
 /** What the real projector shows: only the clip's graphic on black (no editor, no wallpaper). Sent to the /?projector window. */
 export type ProjMsg = {
@@ -12,6 +11,21 @@ export const PROJ_CHANNEL = 'lieu-projector';
 
 let chan: BroadcastChannel | null = null, last = '', lastAt = 0;
 let receiverSeenAt = -Infinity;
+let projWin: Window | null = null;
+export const PROJ_FULLSCREEN_MSG = 'lieu-projector-fullscreen';
+
+/** Any click / key in the editor hands its user gesture to the projector window (Chrome capability delegation),
+ *  so the output goes fullscreen (no browser title bar, no Windows taskbar) without clicking on the projector screen. */
+function delegateFullscreen(e: Event) {
+  const w = projWin;
+  if (!w || w.closed) return;
+  // Delegating spends this gesture, so leave the ones that must open a popup alone.
+  if ((e.target as Element | null)?.closest?.('[data-opens-window]')) return;
+  try {
+    if (w.document.fullscreenElement) return;
+    w.postMessage(PROJ_FULLSCREEN_MSG, { targetOrigin: location.origin, delegate: 'fullscreen' } as WindowPostMessageOptions);
+  } catch { /* delegation unsupported: one click in the projector window still works */ }
+}
 
 export function currentProjMsg(): ProjMsg {
   const s = useStore.getState();
@@ -33,6 +47,8 @@ export function currentProjMsg(): ProjMsg {
 export function startProjectorBroadcast() {
   if (chan || typeof BroadcastChannel === 'undefined') return;
   chan = new BroadcastChannel(PROJ_CHANNEL);
+  window.addEventListener('pointerdown', delegateFullscreen, true);
+  window.addEventListener('keydown', delegateFullscreen, true);
   chan.onmessage = (e) => {
     if (e.data === 'hello') {
       receiverSeenAt = performance.now();
@@ -57,14 +73,22 @@ export function startProjectorBroadcast() {
 
 /** Opens ONLY the projector window, covering the second display (the editor window stays on its own screen). A first click in it (or F) makes it true
  *  fullscreen: browsers insist on a user gesture inside the window itself, so we try right away and fall back to that one click. */
-export async function openProjectorWindow() {
-  if (!getHwStatus().connected) return;
+export async function openProjectorWindow(reuse = false) {
   // Open synchronously while the button click still owns user activation.
   // Awaiting getScreenDetails first makes popup blockers reject this window.
   const url = new URL(location.href);
   url.search = '?projector'; url.hash = '';
-  const w = window.open(url.href, 'lieu-projector', 'popup,width=1280,height=800');
-  if (!w) return;
+  // reuse: an output window that is already open (e.g. the editor was reloaded) keeps running
+  // instead of being reloaded, so it stays fullscreen.
+  const w = window.open(reuse ? '' : url.href, 'lieu-projector', 'popup,width=1280,height=800');
+  if (!w) return false;
+  projWin = w;
+  if (reuse) {
+    let blank = true;
+    try { blank = w.location.href === 'about:blank'; } catch { /* not readable: treat as new */ }
+    if (!blank) { window.focus(); return true; }
+    w.location.replace(url.href);
+  }
   try {
     // Physical installation order: projector is external display 1, passenger
     // TV is external display 2. A single external display is still used.
@@ -75,6 +99,34 @@ export async function openProjectorWindow() {
   // otherwise restore that fullscreen Space when Chrome is clicked in the
   // Dock, making the healthy editor appear to be frozen.
   window.focus();
+  return true;
+}
+
+/** On editor start, opens the projector window by itself when a second display is attached. Browsers
+ *  only allow a popup without a click once pop-ups are allowed for this site; until then it opens on
+ *  the first click or key press in the editor. */
+export async function autoOpenProjectorWindow() {
+  if ((window.screen as Screen & { isExtended?: boolean }).isExtended === false) return; // no second display
+  // Projector = external display 1, TV = external display 2. With only one external display (the TV)
+  // there is no projector: do not put a projector window on the TV (it shows the projector preview).
+  // Only checked when display access was already granted, so this never raises a permission prompt.
+  try {
+    const perm = await navigator.permissions.query({ name: 'window-management' as PermissionName });
+    if (perm.state === 'granted') {
+      const details = await (window as unknown as { getScreenDetails?: () => Promise<{ screens: { isPrimary: boolean }[] }> }).getScreenDetails?.();
+      if (details && details.screens.filter((s) => !s.isPrimary).length < 2) return;
+    }
+  } catch { /* permission name unknown in this browser: keep the old behaviour */ }
+  void openProjectorWindow(true).then((opened) => {
+    if (opened) return;
+    const onGesture = () => {
+      window.removeEventListener('pointerdown', onGesture, true);
+      window.removeEventListener('keydown', onGesture, true);
+      void openProjectorWindow(true);
+    };
+    window.addEventListener('pointerdown', onGesture, true);
+    window.addEventListener('keydown', onGesture, true);
+  });
 }
 
 let screens: any = null;

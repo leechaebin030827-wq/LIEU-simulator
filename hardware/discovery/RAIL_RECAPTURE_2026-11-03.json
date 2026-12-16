@@ -1,0 +1,12 @@
+{
+  "schema": "lieu.rail-recapture/v1",
+  "date": "2026-11-03",
+  "source": "Rail pushed by hand (torque off) to each place after the 0 pose was re-recorded in the Homing Offsets (rail homing -473). Read over the U2D2, 5 stable samples each.",
+  "previous": { "audienceEnd": -1282, "default": 335, "monitorEnd": 6396 },
+  "captured": {
+    "monitorEnd": 5447,
+    "audienceEnd": -1089,
+    "default": 1177
+  },
+  "applied": "SAFE_RAW.rail in src/runtime/hardwareMap.ts and the RAIL row in src/runtime/dxlController.ts now use min -1089, center 1177, max 5447 (max step 6536). The rail Homing Offset (-473) was left as is; the default reads 1177 in that frame."
+}

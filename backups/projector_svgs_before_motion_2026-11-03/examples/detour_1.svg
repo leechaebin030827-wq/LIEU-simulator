@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- step 1: the route turns right into the alley ahead -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <!-- road, with the alley opening on the right -->
+  <g stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 1000L440 420"/>
+    <path d="M844 1000L719 720H1024M665 600L584 420M665 600H1024"/>
+  </g>
+  <!-- route: straight, then right into the alley; black chevrons on the white band -->
+  <path d="M512 1000V715Q512 660 567 660H930" stroke="#fff" stroke-width="72" fill="none" stroke-linejoin="round"/>
+  <path d="M924 600L1014 660L924 720Z" fill="#fff"/>
+  <g stroke="#000" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M488 944L512 920L536 944"/><path d="M488 830L512 806L536 830"/>
+    <path d="M740 636L764 660L740 684"/><path d="M850 636L874 660L850 684"/>
+  </g>
+  <!-- info -->
+  <g transform="translate(150 170)" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-34 70V0Q-34 -36 2 -36H48"/><path d="M22 -70L56 -36L22 -2"/>
+  </g>
+  <g fill="#fff" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Arial, sans-serif" font-weight="800">
+    <text x="280" y="200" font-size="140">30 m</text>
+    <text x="284" y="296" font-size="64">우측 골목 진입</text>
+  </g>
+</svg>

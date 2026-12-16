@@ -16,7 +16,7 @@ export type RingFrame = Rgbw[]; // exactly 24; immutable inside the pure evaluat
 export type RingTrack = { kind: 'rgbw24'; keys: Keyframe<RingFrame>[] };
 export type EyeRows8 = readonly number[]; // 8 rows, each 0..255, bit7 = virtual screen col0
 export type EyeTrack = { kind: 'eyeBitmap'; keys: Keyframe<EyeRows8>[] };
-export type EffectName = 'solid' | 'breathe' | 'chase' | 'wave' | 'sparkle' | 'pulse' | 'gradient' | 'progress';
+export type EffectName = 'solid' | 'breathe' | 'chase' | 'wave' | 'sparkle' | 'pulse' | 'gradient' | 'progress' | 'comet';
 export type LedBlend = 'replace' | 'add' | 'max';
 export type EffectClip = {
   id: string;

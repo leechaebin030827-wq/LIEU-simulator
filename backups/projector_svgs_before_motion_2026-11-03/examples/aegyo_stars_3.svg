@@ -1,0 +1,373 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <rect width="1024" height="512" fill="#000"/>
+  <defs>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="spark" d="M0-24C2-7 7-2 24 0C7 2 2 7 0 24C-2 7-7 2-24 0C-7-2-2-7 0-24Z"/>
+    <path id="heart" d="M0 36C-44 6-62-16-62-38C-62-58-46-72-28-72C-15-72-5-65 0-54C5-65 15-72 28-72C46-72 62-58 62-38C62-16 44 6 0 36Z"/>
+  </defs>
+  <g filter="url(#glow)">
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 512 256" to="360 512 256" dur="40s" repeatCount="indefinite"/>
+    <circle cx="610.33" cy="259.59" r="5.6" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.63;0.22;0.63;0" dur="2.38s" begin="-3.51s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="575.3" cy="297.81" r="4.6" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.63;0.22;0.63;0" dur="2.19s" begin="-1.73s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(553.23 305.59) scale(0.84)">
+      <use href="#spark" fill="#ffe7a8" opacity="0">
+        <animate attributeName="opacity" values="0;0.82;0.15;0.82;0" dur="2.19s" begin="-1.22s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="4.38s" begin="-1.22s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="498.75" cy="294.39" r="4.63" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.98;0.34;0.98;0" dur="2.25s" begin="-3.77s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="432.85" cy="283.74" r="2.44" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.85;0.3;0.85;0" dur="1.92s" begin="-0.26s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(436.11 264.74) scale(0.96)">
+      <use href="#spark" fill="#bfe6ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="3.02s" begin="-0.31s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="6.05s" begin="-0.31s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="423.55" cy="250.07" r="5.39" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.65;0.23;0.65;0" dur="2.62s" begin="-0.03s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="455.11" cy="226.32" r="3.7" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.62;0.22;0.62;0" dur="2.28s" begin="-3.75s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="478.84" cy="210.09" r="6.26" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.97;0.34;0.97;0" dur="3.68s" begin="-1.95s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="530.68" cy="214.71" r="5.72" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.71;0.25;0.71;0" dur="3.32s" begin="-1.17s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(587.3 224.13) scale(0.67)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.82;0.15;0.82;0" dur="2.47s" begin="-3.75s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="4.93s" begin="-3.75s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="611.05" cy="245.66" r="3.32" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.99;0.35;0.99;0" dur="1.64s" begin="-0.63s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 512 256" to="-360 512 256" dur="54s" repeatCount="indefinite"/>
+    <g transform="translate(666.71 293.19) scale(0.6)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.93;0.15;0.93;0" dur="2.19s" begin="-2.04s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="4.37s" begin="-2.04s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="647.37" cy="324.96" r="7.29" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.78;0.27;0.78;0" dur="3.94s" begin="-3.89s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(654.07 336.53) scale(0.76)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.89;0.15;0.89;0" dur="2.82s" begin="-3.04s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="5.64s" begin="-3.04s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(578.64 357.95) scale(1.06)">
+      <use href="#spark" fill="#ffd27a" opacity="0">
+        <animate attributeName="opacity" values="0;0.88;0.15;0.88;0" dur="4.09s" begin="-2.8s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="8.18s" begin="-2.8s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="491.39" cy="341.09" r="4.9" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.66;0.23;0.66;0" dur="3.48s" begin="-0.62s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="477.09" cy="342.5" r="4.47" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.88;0.31;0.88;0" dur="1.86s" begin="-3.84s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="363.28" cy="325.01" r="7.52" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.83;0.29;0.83;0" dur="1.64s" begin="-2.73s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="313.37" cy="288.02" r="5.98" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.79;0.28;0.79;0" dur="1.69s" begin="-0.86s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="295.83" cy="252.33" r="3.83" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.97;0.34;0.97;0" dur="3.51s" begin="-0.41s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(327.41 227.67) scale(0.87)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.88;0.15;0.88;0" dur="2.67s" begin="-3.28s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="5.34s" begin="-3.28s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(355.72 195.13) scale(0.65)">
+      <use href="#spark" fill="#ffe7a8" opacity="0">
+        <animate attributeName="opacity" values="0;0.99;0.15;0.99;0" dur="3.87s" begin="-2.05s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.74s" begin="-2.05s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="445.85" cy="172.63" r="3.5" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.68;0.24;0.68;0" dur="3.82s" begin="-1.47s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="507.5" cy="162.5" r="6.5" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.76;0.27;0.76;0" dur="2.12s" begin="-0.09s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="542.64" cy="169.05" r="6.74" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.7;0.24;0.7;0" dur="2.07s" begin="-1.67s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(604.01 176.27) scale(0.68)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.98;0.15;0.98;0" dur="2.26s" begin="-1.6s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="4.52s" begin="-1.6s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(637.97 172.33) scale(0.64)">
+      <use href="#spark" fill="#ffe7a8" opacity="0">
+        <animate attributeName="opacity" values="0;1;0.15;1;0" dur="1.86s" begin="-3.04s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="3.71s" begin="-3.04s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="652.24" cy="208.64" r="6.16" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.81;0.28;0.81;0" dur="3.25s" begin="-2.21s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="687.12" cy="247.51" r="4.92" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.92;0.32;0.92;0" dur="3.55s" begin="-3.19s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 512 256" to="360 512 256" dur="68s" repeatCount="indefinite"/>
+    <g transform="translate(798.26 280.49) scale(0.87)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0.15;0.9;0" dur="3.52s" begin="-2.53s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.03s" begin="-2.53s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(796.33 325) scale(0.51)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.85;0.15;0.85;0" dur="3.98s" begin="-3.42s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.96s" begin="-3.42s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="684.32" cy="384.27" r="2.61" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.91;0.32;0.91;0" dur="2.05s" begin="-1.88s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="683.13" cy="370.11" r="6.12" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.61;0.21;0.61;0" dur="3.62s" begin="-1.59s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(591.45 400.83) scale(0.35)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.92;0.15;0.92;0" dur="3.43s" begin="-3.16s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="6.87s" begin="-3.16s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(523.92 394.54) scale(0.76)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.91;0.15;0.91;0" dur="2.01s" begin="-1.33s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="4.01s" begin="-1.33s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(442.47 412.71) scale(0.79)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.86;0.15;0.86;0" dur="2.13s" begin="-3.36s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="4.27s" begin="-3.36s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(322.01 374.24) scale(1.05)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.98;0.15;0.98;0" dur="3.59s" begin="-0.51s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="7.19s" begin="-0.51s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(310.75 364.61) scale(0.69)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.86;0.15;0.86;0" dur="3.71s" begin="-2.25s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.42s" begin="-2.25s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="241.84" cy="309.04" r="3.15" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.71;0.25;0.71;0" dur="2.84s" begin="-3.98s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="194.53" cy="260.09" r="3.52" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.9;0.32;0.9;0" dur="1.79s" begin="-0.51s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="227.36" cy="279.14" r="3.05" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.7;0.24;0.7;0" dur="1.91s" begin="-3.24s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="200.89" cy="255.3" r="6.6" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.77;0.27;0.77;0" dur="3.51s" begin="-0.28s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="200.35" cy="213.92" r="4.14" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.72;0.25;0.72;0" dur="3.34s" begin="-0.97s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="290.54" cy="151.01" r="2.51" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.75;0.26;0.75;0" dur="2.49s" begin="-3.6s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(288.15 140.01) scale(0.67)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.85;0.15;0.85;0" dur="3.9s" begin="-2.4s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="7.79s" begin="-2.4s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="488.17" cy="102.29" r="7.58" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.99;0.35;0.99;0" dur="1.71s" begin="-0.08s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="464.69" cy="104.11" r="3.17" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.99;0.35;0.99;0" dur="3.66s" begin="-1.11s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="552.88" cy="117.85" r="5.19" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.99;0.35;0.99;0" dur="3.27s" begin="-2.09s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="642.01" cy="117.42" r="7.14" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.84;0.29;0.84;0" dur="3.59s" begin="-2.74s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="762.74" cy="170.27" r="5.31" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.68;0.24;0.68;0" dur="3.94s" begin="-2.49s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="786.82" cy="194.78" r="7.54" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.98;0.34;0.98;0" dur="1.74s" begin="-0.82s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(774.18 188.85) scale(0.58)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.89;0.15;0.89;0" dur="1.92s" begin="-2.52s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="3.85s" begin="-2.52s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(832.81 259.36) scale(0.88)">
+      <use href="#spark" fill="#bfe6ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.84;0.15;0.84;0" dur="2.28s" begin="-1.81s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="4.56s" begin="-1.81s" repeatCount="indefinite"/>
+      </use>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 512 256" to="-360 512 256" dur="82s" repeatCount="indefinite"/>
+    <g transform="translate(888.15 338.82) scale(0.58)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.15;0.95;0" dur="1.9s" begin="-0.02s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="3.8s" begin="-0.02s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="876.2" cy="366.16" r="7.42" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.72;0.25;0.72;0" dur="2.68s" begin="-2.92s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(870.14 352.55) scale(0.64)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.81;0.15;0.81;0" dur="3.61s" begin="-0.72s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.23s" begin="-0.72s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(835.31 390.29) scale(0.47)">
+      <use href="#spark" fill="#ffd27a" opacity="0">
+        <animate attributeName="opacity" values="0;0.82;0.15;0.82;0" dur="3.18s" begin="-0.82s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="6.36s" begin="-0.82s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(613.05 443.67) scale(0.86)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.84;0.15;0.84;0" dur="2.29s" begin="-3.78s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="4.58s" begin="-3.78s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="541.18" cy="459.32" r="7.42" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.96;0.34;0.96;0" dur="3.67s" begin="-1.67s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="494.75" cy="464.43" r="3.67" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.74;0.26;0.74;0" dur="3.92s" begin="-0.86s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="360.41" cy="455.3" r="6.88" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.71;0.25;0.71;0" dur="3.78s" begin="-3.29s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="447.08" cy="452.86" r="7.57" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.87;0.3;0.87;0" dur="3.72s" begin="-0.44s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="233.98" cy="393.83" r="5.46" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.72;0.25;0.72;0" dur="3.56s" begin="-2.75s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="166.71" cy="364.66" r="6.67" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.94;0.33;0.94;0" dur="3.21s" begin="-3.46s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(173.44 345.91) scale(0.69)">
+      <use href="#spark" fill="#bfe6ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.96;0.15;0.96;0" dur="2.8s" begin="-2.68s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="5.59s" begin="-2.68s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="132.15" cy="310.58" r="5.25" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.93;0.33;0.93;0" dur="3.72s" begin="-0.26s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="92.34" cy="256.59" r="5.24" fill="#ffffff" opacity="0">
+      <animate attributeName="opacity" values="0;0.7;0.24;0.7;0" dur="2.24s" begin="-2.19s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="133.53" cy="288.41" r="6.81" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.9;0.32;0.9;0" dur="2.93s" begin="-3.35s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="124.28" cy="219.67" r="4.21" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.79;0.28;0.79;0" dur="3.87s" begin="-0.97s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="129.78" cy="201.87" r="6.55" fill="#ffd27a" opacity="0">
+      <animate attributeName="opacity" values="0;0.66;0.23;0.66;0" dur="1.64s" begin="-0.13s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(253.64 114.95) scale(0.45)">
+      <use href="#spark" fill="#8fd3ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.93;0.15;0.93;0" dur="3.65s" begin="-3.88s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="7.29s" begin="-3.88s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="265.45" cy="111.21" r="3.99" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.81;0.28;0.81;0" dur="1.94s" begin="-3.19s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="312.57" cy="72.62" r="4.74" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.76;0.27;0.76;0" dur="2.45s" begin="-0.15s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(420.84 50.18) scale(0.87)">
+      <use href="#spark" fill="#ffffff" opacity="0">
+        <animate attributeName="opacity" values="0;0.96;0.15;0.96;0" dur="3.31s" begin="-3.7s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="6.61s" begin="-3.7s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="462.94" cy="44.7" r="5.59" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.89;0.31;0.89;0" dur="1.68s" begin="-3.83s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(598.63 66.84) scale(1.08)">
+      <use href="#spark" fill="#bfe6ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.15;0.95;0" dur="2.68s" begin="-3.3s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="5.36s" begin="-3.3s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(722.78 73.86) scale(0.84)">
+      <use href="#spark" fill="#bfe6ff" opacity="0">
+        <animate attributeName="opacity" values="0;0.8;0.15;0.8;0" dur="4.03s" begin="-0.78s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="8.07s" begin="-0.78s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="641.23" cy="68.18" r="6.73" fill="#bfe6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.65;0.23;0.65;0" dur="3.39s" begin="-1.37s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(795.01 116.12) scale(1.1)">
+      <use href="#spark" fill="#ffe7a8" opacity="0">
+        <animate attributeName="opacity" values="0;0.99;0.15;0.99;0" dur="3.24s" begin="-2.64s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="6.49s" begin="-2.64s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <g transform="translate(807.71 109.74) scale(0.55)">
+      <use href="#spark" fill="#ffd27a" opacity="0">
+        <animate attributeName="opacity" values="0;0.81;0.15;0.81;0" dur="3.41s" begin="-2.91s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="90" dur="6.82s" begin="-2.91s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="884.73" cy="167.11" r="4.24" fill="#ffe7a8" opacity="0">
+      <animate attributeName="opacity" values="0;0.69;0.24;0.69;0" dur="3.57s" begin="-1.19s" repeatCount="indefinite"/>
+    </circle>
+    <g transform="translate(925.64 226.22) scale(1.03)">
+      <use href="#spark" fill="#ffe7a8" opacity="0">
+        <animate attributeName="opacity" values="0;0.97;0.15;0.97;0" dur="2.55s" begin="-0.46s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-90" dur="5.09s" begin="-0.46s" repeatCount="indefinite"/>
+      </use>
+    </g>
+    <circle cx="934.73" cy="287.5" r="3.2" fill="#8fd3ff" opacity="0">
+      <animate attributeName="opacity" values="0;0.72;0.25;0.72;0" dur="2.19s" begin="-3.27s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  </g>
+</svg>

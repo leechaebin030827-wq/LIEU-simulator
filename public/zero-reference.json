@@ -1,0 +1,17 @@
+{
+  "schema": "lieu.zero-reference/v1",
+  "recordedAt": "2026-11-07 03:00",
+  "how": "Confirmed at the 0 pose in the app (ZERO_CONFIRM: whole motor turns restored after a power loss).",
+  "centers": {
+    "yaw": 1323,
+    "tilt": 2038,
+    "body": -1697,
+    "rail": 1177
+  },
+  "homingOffset": {
+    "yaw": -402,
+    "tilt": -5,
+    "body": -4012,
+    "rail": -1580
+  }
+}

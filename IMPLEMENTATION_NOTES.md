@@ -57,7 +57,8 @@ Milestone 1–4 전부, 5 일부(요약: 24 RGBW 개별 편집·효과 8종, 독
 - LED0 물리 위치/방향/바이트 순서, 눈 I²C 주소·행열 맵, 프로젝터 throw/광학 중심, 모터 사양은 모두 `null/UNKNOWN`으로 export에 보존됨.
 - 프로젝터 투사 폭(30 cm)·바닥 높이(−0.5 m)는 프리뷰 가정값.
 - 실장치 출력은 상단 `하드웨어` 메뉴에서 매 세션 명시적으로 활성화해야 함. 비상정지는 모터 Hold + 눈/링 Blank + 출력 잠금을 수행.
-- Yaw/Tilt/Body는 UNO R4 + ROBOTIS DYNAMIXEL Shield(Serial1 D0/D1, DIR D2)로 제어. ID 3 Body는 로봇 전체를 원기둥축 기준 ±180° 회전시키는 부모 축이며, 중심 raw·방향·감속비·속도 측정 전까지 펌웨어 fault 7로 Arm 잠금. Rail은 아직 실물 출력 미연결.
+- 2026-11-02부터 DYNAMIXEL Shield 제거: 모터 4개(ID 1~4)는 PC USB → ROBOTIS U2D2(Protocol 2.0, 115200)로 웹앱이 직접 제어(`src/runtime/dxlBus.ts`, `src/runtime/dxlController.ts`). UNO R4는 눈·링 전용 펌웨어 `LIEU_STAGE8_LIGHTS_ONLY`. 아래 축 설명은 그대로 유효.
+- (이전) Yaw/Tilt/Body는 UNO R4 + ROBOTIS DYNAMIXEL Shield(Serial1 D0/D1, DIR D2)로 제어. ID 3 Body는 로봇 전체를 원기둥축 기준 ±180° 회전시키는 부모 축이며, 중심 raw·방향·감속비·속도 측정 전까지 펌웨어 fault 7로 Arm 잠금. Rail은 아직 실물 출력 미연결.
 
 ## 눈 구멍 표현
 - 외벽의 눈 구멍(+구멍 안 CAD LED 돔)은 `src/three/eyeSurface.ts` 가 만든 매끈한 패치로 덮습니다. 외벽의 바깥쪽 삼각형을 -X 방향으로 래스터화한 뒤

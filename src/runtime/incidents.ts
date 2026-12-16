@@ -29,13 +29,17 @@ let videoFrame: () => number | null = () => null;
 export const setIncidentClock = (getTime: () => number) => { timeline = getTime; };
 export const setIncidentFrame = (getFrame: () => number | null) => { videoFrame = getFrame; };
 
+// A fresh array on every change, so useSyncExternalStore (which compares snapshots by identity) re-renders the log.
+let snapshot: readonly Incident[] = [];
+const changed = () => { snapshot = [...log]; listeners.forEach((l) => l()); };
+
 export function reportIncident(kind: IncidentKind, detail: string) {
   log.push({ id: nextId++, at: performance.now(), tSec: timeline(), frame: videoFrame(), kind, detail });
   if (log.length > MAX) log.splice(0, log.length - MAX);
-  listeners.forEach((l) => l());
+  changed();
 }
-export const incidents = (): readonly Incident[] => log;
-export const clearIncidents = () => { log.length = 0; listeners.forEach((l) => l()); };
+export const incidents = (): readonly Incident[] => snapshot;
+export const clearIncidents = () => { log.length = 0; changed(); };
 export const subscribeIncidents = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
 export const INCIDENT_LABEL: Record<IncidentKind, string> = {

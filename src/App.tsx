@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SceneTree } from './ui/SceneTree';
 import { Viewport } from './ui/Viewport';
 import { Inspector } from './ui/Inspector';
@@ -7,13 +7,14 @@ import { Dialogs } from './ui/Dialogs';
 import { confirmDialog, openHelp, toast, toggleParts, useUi } from './ui/ui-store';
 import { useStore } from './store';
 import { HardwareMenu, HardwareModeBadge } from './ui/Hardware';
-import { disconnectHw, getHwStatus, subscribeHw } from './runtime/hardware';
+import { disconnectHw, emergencyTorqueOff } from './runtime/hardware';
 import { holdAllMotors } from './runtime/motor';
 import { hardwareOutputsEnabled, setHardwareOutputsEnabled } from './runtime/outputGate';
-import { startProjectorBroadcast, openProjectorWindow } from './runtime/projectorOut';
+import { startProjectorBroadcast, openProjectorWindow, autoOpenProjectorWindow } from './runtime/projectorOut';
 import { openMonitorWindow, startMonitorBroadcast } from './runtime/monitorOut';
 import { screenOut } from './three/screenOut';
 import { startTransport } from './runtime/transport';
+import { startBoothLink } from './runtime/boothLink';
 import { startAutosave, readAutosave } from './runtime/autosave';
 import { unlockAudio } from './runtime/audio';
 import { validateSequence } from './engine/project';
@@ -99,7 +100,6 @@ async function newSequence() {
 
 function TopBar({ onPresent }: { onPresent: () => void }) {
   const canUndo = useStore((s) => s.past.length > 0), canRedo = useStore((s) => s.future.length > 0);
-  const hardwareConnected = useSyncExternalStore(subscribeHw, () => getHwStatus().connected, () => false);
   const { savedAt, saving, parts } = useUi();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -111,7 +111,7 @@ function TopBar({ onPresent }: { onPresent: () => void }) {
 
   return (
     <div className="top">
-      <h1 title="LIEU Sequence Editor"><img src={`${import.meta.env.BASE_URL}assets/lieu-logo-light.png`} alt="LIEU" /></h1>
+      <h1 title="LIEU Sequence Editor">LIEU</h1>
       <div className="grp">
         <ScenarioMenu onPick={async (id) => {
           if (!(await confirmDiscard('Load scenario'))) return;
@@ -140,8 +140,8 @@ function TopBar({ onPresent }: { onPresent: () => void }) {
       <HardwareModeBadge />
       <div className="grp out">
         <HardwareMenu />
-        {hardwareConnected && <button className="ico" onClick={() => void openMonitorWindow()} title="로봇 모니터에 보이는 영상 + UI를 연결된 TV에 전체화면으로 엽니다">TV 모니터</button>}
-        {hardwareConnected && <button className="ico" onClick={() => void openProjectorWindow()} title="프로젝터 화면을 두 번째 모니터용 별도 창으로 엽니다 (편집기는 그대로)">프로젝터 창</button>}
+        <button className="ico" data-opens-window onClick={() => void openMonitorWindow()} title="로봇 모니터에 보이는 영상 + UI를 연결된 TV에 전체화면으로 엽니다">TV 모니터</button>
+        <button className="ico" data-opens-window onClick={() => void openProjectorWindow()} title="프로젝터 화면을 두 번째 모니터용 별도 창으로 엽니다 (편집기는 그대로)">프로젝터 창</button>
         <button className="ico cta" onClick={openExport} title="현재 시나리오를 16:9 MP4로 내보내기 — 세로 클로즈업 + 4개 시점">영상 내보내기</button>
       </div>
       <div className="grp">
@@ -161,6 +161,7 @@ export function App() {
 
   useEffect(() => {
     startTransport();
+    startBoothLink(); // booth dashboard: status + stop/start from the control PC
     startProjectorBroadcast();
     // Same-origin TV popup reads this canvas directly, so its picture is the
     // exact frame used on the 3D robot monitor without a second timing path.
@@ -169,6 +170,7 @@ export function App() {
     const initHost = window as unknown as { __lieuInitVersion?: string };
     if (initHost.__lieuInitVersion === 'SERVICE_V40') return;
     initHost.__lieuInitVersion = 'SERVICE_V40';
+    autoOpenProjectorWindow();
     (async () => {
       const saved = readAutosave();
       let restored = false;
@@ -183,11 +185,11 @@ export function App() {
             && (!restoredSeq.tracks.projector.clips.length
               || restoredSeq.tracks.projector.clips.some((clip) => clip.assetId === 'media/seatbelt.svg'));
           const hasOldFinalDynamics = restoredSeq.id === '08_exhibition_final'
-            && !restoredSeq.notes?.includes('[MOTION_V53]');
+            && ['[MOTION_V80]', '[NIGHT_DANCE_V4]', '[SHOW_TIMING_V2]', '[BGM_COMEDY_V1]', '[RAIL_DEFAULT_V2]'].some((tag) => !restoredSeq.notes?.includes(tag));
           if (restoredSeq.id === '08_exhibition_final'
             && (!restoredSeq.tracks.motion.bodyYaw?.keys.length || hasLegacyIconEyes || hasWrongFinalProjection || hasOldFinalDynamics)) {
             await loadPresetData('08_exhibition_final');
-            toast('Final Exhibition 모션을 최신 버전(숙이는 동작 -15°·빙그르르·레일 개선)으로 갱신했습니다.', 'ok', 6000);
+            toast('Final Exhibition을 최신 버전(레일 디폴트 위치·기본 배경음 교체·보라 기본색·날씨 하늘색·공사 주황 로딩·주황/흰색 숨쉬기·우회 주황·부드러운 링·밤 애교·영상 음소거)으로 갱신했습니다.', 'ok', 6000);
           } else {
             toast(`Restored previous work (${timeLabel(saved.savedAt)}). To start over, press 'New'.`, 'ok', 6000);
           }
@@ -204,9 +206,11 @@ export function App() {
 
   // Release the motors when the page is actually going away. Merely hidden pages
   // keep playing (the transport ticks from a worker), and a page that stalls is
-  // caught by the firmware watchdog, which holds the pose and releases after 5 s.
+  // caught by the motors' bus watchdog and the controller's release in this page.
+  // The U2D2 controller lives in this page, so torque goes off first, unconditionally.
   useEffect(() => {
     const safe = () => {
+      emergencyTorqueOff();
       if (!hardwareOutputsEnabled()) return;
       setHardwareOutputsEnabled(false);
       void holdAllMotors();
@@ -226,7 +230,7 @@ export function App() {
       else if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? s.redo() : s.undo(); }
       else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); s.redo(); }
       else if (!typing && (e.key === '?' || (e.key === '/' && e.shiftKey))) { e.preventDefault(); openHelp(); }
-      else if (!typing && e.code === 'Space') { e.preventDefault(); unlockAudio(); s.playing ? s.pause() : playWithFinalMonitor(); }
+      else if (!typing && e.code === 'Space') { e.preventDefault(); unlockAudio(); s.playing || s.preparing ? s.pause() : playWithFinalMonitor(); }
       else if (!typing && e.key === 'ArrowLeft') s.setTime(s.tSec - 1 / 30);
       else if (!typing && e.key === 'ArrowRight') s.setTime(s.tSec + 1 / 30);
       else if (e.key === 'Escape') { setPresent(false); useUi.setState({ parts: false }); }
@@ -274,11 +278,11 @@ export function App() {
 }
 
 function PresentBar({ onExit }: { onExit: () => void }) {
-  const playing = useStore((s) => s.playing), t = useStore((s) => s.tSec), dur = useStore((s) => s.seq.durationSec);
+  const playing = useStore((s) => s.playing), preparing = useStore((s) => s.preparing), t = useStore((s) => s.tSec), dur = useStore((s) => s.seq.durationSec);
   const s = useStore.getState();
   return (
     <>
-      <button className={'playbtn' + (playing ? ' on' : '')} onClick={() => { unlockAudio(); playing ? s.pause() : playWithFinalMonitor(); }}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
+      <button className={'playbtn' + (playing || preparing ? ' on' : '')} onClick={() => { unlockAudio(); playing || preparing ? s.pause() : playWithFinalMonitor(); }}>{preparing ? '… 자리 잡는 중' : playing ? '❚❚ Pause' : '▶ Play'}</button>
       <button onClick={() => useStore.getState().stop()}>■ Stop</button>
       <span>{t.toFixed(2)} / {dur}s</span><span style={{ flex: 1 }} />
       <HardwareModeBadge /><button onClick={onExit}>Back to editing (Esc)</button>

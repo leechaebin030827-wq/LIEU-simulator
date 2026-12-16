@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { mkdirSync, createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -80,9 +80,55 @@ const savePreset = (): Plugin => ({
     });
   },
 });
+/** Dev-only: saves a WAV rendered in the page (e.g. a re-EQ'd sound) next to the presets' media (examples/media + public/examples/media). */
+const saveMedia = (): Plugin => ({
+  name: 'save-media',
+  configureServer(server) {
+    server.middlewares.use('/__save-media', (req, res) => {
+      const name = new URL(req.url ?? '', 'http://x').searchParams.get('name') ?? '';
+      if (req.method !== 'POST' || !/^[a-z0-9_]+\.wav$/.test(name)) { res.statusCode = 400; res.end('bad request'); return; }
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (c: Buffer) => { size += c.length; if (size <= 30_000_000) chunks.push(c); });
+      req.on('end', () => {
+        const body = Buffer.concat(chunks);
+        if (size > 30_000_000 || body.toString('ascii', 0, 4) !== 'RIFF' || body.toString('ascii', 8, 12) !== 'WAVE') { res.statusCode = 400; res.end('not a wav (or too large)'); return; }
+        for (const dir of ['examples/media', 'public/examples/media']) writeFileSync(`${dir}/${name}`, body);
+        res.end('ok');
+      });
+    });
+  },
+});
+/**
+ * Dev-only: after an operator confirmed the robot at the 0 pose, the app stores the motors' new
+ * Homing Offsets as the recorded 0 (public/zero-reference.json, also written by tools/record_zero.ps1).
+ */
+const saveZeroRef = (): Plugin => ({
+  name: 'save-zero-ref',
+  configureServer(server) {
+    server.middlewares.use('/__save-zero-ref', (req, res) => {
+      if (req.method !== 'POST') { res.statusCode = 405; res.end('POST required'); return; }
+      let body = '';
+      req.on('data', (c) => { if (body.length < 10_000) body += c; });
+      req.on('end', () => {
+        try {
+          const h = JSON.parse(body) as Record<string, unknown>;
+          const homing = { yaw: h.yaw, tilt: h.tilt, body: h.body, rail: h.rail };
+          if (!Object.values(homing).every((n) => Number.isInteger(n) && Math.abs(n as number) < 1_044_480)) throw new Error('bad homing offsets');
+          const file = 'public/zero-reference.json';
+          const prev = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+          const next = { ...prev, recordedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), how: 'Confirmed at the 0 pose in the app (ZERO_CONFIRM: whole motor turns restored after a power loss).', homingOffset: homing };
+          writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
+          res.end('ok');
+        } catch (e) { res.statusCode = 400; res.end(String(e)); }
+      });
+    });
+  },
+});
+
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), savePreset(), exportEmotions()],
+  plugins: [react(), savePreset(), saveMedia(), exportEmotions(), saveZeroRef()],
   server: {
     port: 5173,
     fs: { allow: ['.'] },

@@ -1,38 +1,4 @@
-# LIEU Sequence Editor and Simulator
-
-A web-based internal tool for previewing and editing LIEU robot behaviors across motion, eye matrices, ring lights, projection, and audio. The current web application is a simulator and sequence preview; physical device output is disabled.
-
-**Live preview:** [lieu-simulator.vercel.app](https://lieu-simulator.vercel.app/)
-
-## My contribution
-
-This repository documents the interaction and tooling work for the LIEU sequence editor: timeline editing, coordinated preview, and the interface for authoring robot behaviors. LIEU is a HIDE LAB team project. Hardware engineering, industrial design, and the robot itself are team work and are not claimed here as individual contributions.
-
-## Key features
-
-- Timeline and keyframe editing for synchronized behavior channels.
-- A Three.js preview of the robot and deterministic sequence evaluation for playback and seeking.
-- Example sequences, configuration data, validation scripts, and automated tests.
-- Separate preview limits and hardware documentation, so simulated ranges are not presented as verified physical limits.
-
-## Tech stack and implementation
-
-React, TypeScript, Three.js, React Three Fiber, Zustand, and Vite. `src/engine/` evaluates sequences, `src/ui/` provides editing controls, and `src/three/` renders the preview. Hardware history and reconnection notes are in `hardware/README.md`; active physical output remains locked.
-
-## Getting started
-
-```sh
-npm ci
-npm run dev
-```
-
-Run `npm run check` for tests, handoff validation, and a production build. For a local production preview, run `npm run build && npm run preview` and open `http://127.0.0.1:4173/`.
-
-## Credits
-
-LIEU is a collaborative HIDE LAB project. The live preview and this repository show the software tooling; they do not demonstrate live control of the physical robot.
-
-## Detailed implementation notes (Korean)
+# LIEU — GLB 해석 & 웹 시퀀스 에디터 구현 자료
 
 **2026-11-01 | 하드웨어 제어부 초기화 | 시뮬레이터·시퀀스 미리보기 전용**
 
