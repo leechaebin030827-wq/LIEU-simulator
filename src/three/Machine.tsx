@@ -15,6 +15,7 @@ import { buildEyeSurface } from './eyeSurface';
 import { publishScreenClock } from '../runtime/screenClock';
 import { videoStats, watchVideo } from '../runtime/videoStatus';
 import { reportIncident } from '../runtime/incidents';
+import { hardwareOutputsEnabled } from '../runtime/outputGate';
 
 const VIDEO_RESEEK_SEC = 0.5; // beyond this drift the monitor video is re-seeked; below it the rate is nudged
 import { playbackRateAt } from '../runtime/playbackRate';
@@ -419,7 +420,8 @@ export function Machine({ previewPaused = false }: { previewPaused?: boolean }) 
       ? now - lastScreenDrawAt.current >= 1000 / 30
       : screenSource !== lastScreenSource.current || screenSig !== lastScreenSig.current || now - lastScreenDrawAt.current >= 1000;
     if (drawScreen) {
-      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: projectorMinimap(st, s.playing), preparing: s.preparing });
+      const previewOnly = !hardwareOutputsEnabled();
+      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: previewOnly ? null : projectorMinimap(st, s.playing), preparing: s.preparing, previewOnly });
       const loopCue = s.seq.tracks.events.find((e) => e.type === 'screen_loop_transition');
       if (loopCue) {
         const p = loopCue.payload as { from: number; mid?: number; blackFrom?: number; blackUntil?: number; to: number };

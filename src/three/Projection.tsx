@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore, assetKind } from '../store';
 import { downwardFloorHit } from '../engine/projection';
@@ -68,6 +68,7 @@ const beamMat = new THREE.ShaderMaterial({
 });
 
 export function Projection() {
+  const invalidate = useThree((s) => s.invalidate);
   const beam = useRef<THREE.Mesh>(null);
   const beamGeo = useMemo(() => new THREE.CylinderGeometry(0, 1, 1, 64, 1, true), []);
   const mesh = useRef<THREE.Mesh>(null);
@@ -76,7 +77,6 @@ export function Projection() {
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const lineGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3)); return g; }, []);
   const tmp = useMemo(() => ({ o: new THREE.Vector3(), hit: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
-  const ready = useRef(0);
   const lastVideoClip = useRef<string>('');
 
   useEffect(() => () => { geo.dispose(); mat.dispose(); beamGeo.dispose(); }, [geo, mat, beamGeo]);
@@ -95,7 +95,12 @@ export function Projection() {
     // Optical axis is a hardware invariant: always world-down, regardless of body/yaw/tilt or legacy aim keys.
     const floorHit = downwardFloorHit([tmp.o.x, tmp.o.y, tmp.o.z], floorY);
     const hasHit = floorHit !== null;
-    const media = clip ? loadMedia(store.assets[clip.assetId]?.url ?? `${import.meta.env.BASE_URL}examples/${clip.assetId}`, store.assets[clip.assetId]?.mime ?? (clip.assetId.endsWith('.svg') ? 'image/svg+xml' : 'image/png'), () => { ready.current++; }) : null;
+    const asset = clip ? store.assets[clip.assetId] : null;
+    const previewRoute = asset?.builtin && /^media\/detour_([123])\.svg$/.exec(clip?.assetId ?? '');
+    const mediaUrl = previewRoute ? `${import.meta.env.BASE_URL}examples/media/detour_preview_${previewRoute[1]}.svg`
+      : asset?.url ?? (clip ? `${import.meta.env.BASE_URL}examples/${clip.assetId}` : '');
+    const mediaMime = previewRoute ? 'image/svg+xml' : asset?.mime ?? (clip?.assetId.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
+    const media = clip ? loadMedia(mediaUrl, mediaMime, invalidate) : null;
     const show = !!(clip && media && hasHit && st.projector.opacity > 0.001);
     m.visible = show;
     const bm = beam.current;
@@ -106,11 +111,11 @@ export function Projection() {
     const aspect = media?.aspect ?? 1;
     const H = W / aspect;
     m.position.set(tmp.hit.x, floorY + 0.0008, tmp.hit.z);
-    // The projected image follows the stage that physically owns the projector:
-    // carriage follows body yaw; head stages add yaw. projectedFrontDeg is the
-    // visible readable direction, so do not cancel it with a texture-basis offset.
-    const bodyDeg = lens === 'fixedRail' ? 0 : (st.motion.bodyYaw ?? 0);
-    const headDeg = lens === 'yaw' || lens === 'tilt' ? st.motion.yawY : 0;
+    // During route guidance the preview keeps the floor map facing the audience,
+    // even while the robot turns back from the passenger monitor.
+    const routeGuide = /^media\/detour_[123]\.svg$/.test(clip?.assetId ?? '');
+    const bodyDeg = routeGuide || lens === 'fixedRail' ? 0 : (st.motion.bodyYaw ?? 0);
+    const headDeg = routeGuide ? 0 : lens === 'yaw' || lens === 'tilt' ? st.motion.yawY : 0;
     m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(((PROJ_DEFAULTS.projectedFrontDeg + st.projector.rotationDeg + bodyDeg + headDeg) * Math.PI) / 180);
     m.scale.set(W, H, 1);
     if (bm) {

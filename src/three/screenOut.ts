@@ -25,7 +25,7 @@ export const screenOut = (() => {
 /** `cta` = something the rider does (say "Hey LIEU", press start): shown big in the middle of the screen. */
 export type TvCopy = { tag?: string; head: string; sub?: string; cta?: { text: string; sub?: string } };
 export type SceneCaption = { title: string; desc?: string; tv?: TvCopy; idx: number; total: number; age: number; remain: number; prev?: { tv?: TvCopy; title: string; desc?: string } };
-export type ScreenInfo = { title: string; scene?: SceneCaption | null; projector?: ProjectorMinimap | null; preparing?: boolean };
+export type ScreenInfo = { title: string; scene?: SceneCaption | null; projector?: ProjectorMinimap | null; preparing?: boolean; previewOnly?: boolean };
 
 const SANS = '"Google Sans Flex", -apple-system, "Apple SD Gothic Neo", sans-serif';   // Google Sans Flex has no Hangul: those glyphs come from the system Korean sans
 const KR = SANS;
@@ -203,6 +203,58 @@ function drawSceneCard(ctx: CanvasRenderingContext2D, bg: CanvasImageSource | nu
   ctx.restore();
 }
 
+/** Compact, high-contrast copy for the simulator. The physical TV keeps its show layout. */
+function drawPreviewSceneCard(ctx: CanvasRenderingContext2D, sc: SceneCaption) {
+  const c = copyOf(sc);
+  const x = 580, y = 126, w = 1000, pad = 54, textW = w - pad * 2;
+  needFont(500, 'Google Sans Flex', c.head);
+  needFont(400, 'Google Sans Flex', c.sub ?? '');
+  ctx.save();
+  ctx.font = font(500, 72, KR);
+  const head = wrap(ctx, c.head, textW, 2);
+  ctx.font = font(400, 42, KR);
+  const sub = c.sub ? wrap(ctx, c.sub, textW, 2) : [];
+  const h = pad * 2 + (c.tag ? 40 + 18 : 0) + head.length * 88 + (sub.length ? 12 + sub.length * 58 : 0);
+  ctx.fillStyle = 'rgba(8, 12, 18, 0.88)';
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  let lineY = y + pad;
+  if (c.tag) {
+    ctx.font = font(400, 32, KR); ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.fillText(c.tag, x + pad, lineY + 28);
+    lineY += 58;
+  }
+  ctx.font = font(500, 72, KR); ctx.fillStyle = '#fff';
+  for (const line of head) { ctx.fillText(line, x + pad, lineY + 66); lineY += 88; }
+  if (sub.length) {
+    lineY += 12;
+    ctx.font = font(400, 42, KR); ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    for (const line of sub) { ctx.fillText(line, x + pad, lineY + 42); lineY += 58; }
+  }
+  ctx.restore();
+}
+
+function drawPreviewCta(ctx: CanvasRenderingContext2D, sc: SceneCaption) {
+  const cta = sc.tv?.cta;
+  if (!cta) return;
+  const a = easeOut((sc.age + 0.2) / 0.6) * easeOut(sc.remain / 0.4);
+  if (a <= 0.001) return;
+  needFont(500, 'Google Sans Flex', cta.text);
+  needFont(400, 'Google Sans Flex', cta.sub ?? '');
+  const cx = DESIGN_W / 2, cy = DESIGN_H / 2 + 180, w = 1000, h = cta.sub ? 236 : 164;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(8, 12, 18, 0.86)';
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 24); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = font(500, 108, KR); ctx.fillStyle = '#fff';
+  ctx.fillText(cta.text, cx, cy - (cta.sub ? 33 : 0), w - 100);
+  if (cta.sub) {
+    ctx.font = font(400, 45, KR); ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillText(cta.sub, cx, cy + 65, w - 100);
+  }
+  ctx.restore();
+}
+
 /** Centre prompt for what the rider can do ("Hey LIEU"): a fine live waveform and large type straight on the picture, no box. */
 function drawCta(ctx: CanvasRenderingContext2D, sc: SceneCaption) {
   const cta = sc.tv?.cta;
@@ -295,8 +347,11 @@ export function composeScreen(src: CanvasImageSource | null, info: ScreenInfo) {
   ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0); // everything below is in 4K pixels
   ctx.clearRect(0, 0, DESIGN_W, DESIGN_H);
   if (src) ctx.drawImage(src, 0, 0, DESIGN_W, DESIGN_H);
-  if (info.scene) { drawSceneCard(ctx, src, info.scene); drawCta(ctx, info.scene); }
-  if (info.projector) drawProjectorMinimap(ctx, info.projector);
+  if (info.scene) {
+    if (info.previewOnly) { drawPreviewSceneCard(ctx, info.scene); drawPreviewCta(ctx, info.scene); }
+    else { drawSceneCard(ctx, src, info.scene); drawCta(ctx, info.scene); }
+  }
+  if (info.projector && !info.previewOnly) drawProjectorMinimap(ctx, info.projector);
   if (info.preparing) drawPreparing(ctx); else preparingSince = 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }

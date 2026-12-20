@@ -191,6 +191,29 @@ ${mapBase({ drawIn: false })}
   ${header({ iconName: 'straight', title: '직진', sub: '경로를 다시 찾았어요' })}`);
 }
 
+/** Quiet, half-size route graphics for the 3D simulator only. Physical projection keeps the animated originals. */
+function detourPreview(step) {
+  const labels = [
+    ['우측 골목', '30m 후 진입'],
+    ['공사 구간', '진입할 수 없어요'],
+    ['직진 안내', '새 경로를 찾았어요'],
+  ];
+  const [title, sub] = labels[step - 1];
+  const route = step === 1
+    ? '<path d="M512 980V720Q512 664 568 664H930" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M908 626L956 664L908 702" stroke="#fff" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    : step === 2
+      ? '<circle cx="846" cy="664" r="58" fill="none" stroke="#fff" stroke-width="20"/><path d="M820 638L872 690M872 638L820 690" stroke="#fff" stroke-width="18" stroke-linecap="round"/>'
+      : '<path d="M512 980V500" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M474 530L512 482L550 530" stroke="#fff" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  return svg(1024, 1024, `  ${text(title, { x: 512, y: 205, size: 82, weight: 'Medium', anchor: 'middle' })}
+  ${text(sub, { x: 512, y: 279, size: 44, weight: 'Regular', anchor: 'middle', opacity: 0.84 })}
+  <g transform="translate(256 320) scale(0.5)">
+    <path d="${ROADS}" stroke="#777" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${LANES}" stroke="#555" stroke-width="7" stroke-dasharray="24 34" fill="none"/>
+    ${route}
+    <circle cx="512" cy="948" r="30" fill="#fff"/>
+  </g>`);
+}
+
 function welcome() {
   // WELCOME, a hairline drawing out from the centre, then HIDE LAB revealed by an upward wipe.
   return svg(1024, 512, `  <defs><clipPath id="wipe"><rect x="0" y="230" width="1024" height="200"><animate attributeName="y" values="430;430;230" keyTimes="0;0.4;1" dur="1.2s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;${DECEL}"/></rect></clipPath></defs>
@@ -199,7 +222,10 @@ function welcome() {
   <g clip-path="url(#wipe)">${enter(text('HIDE LAB', { x: 512, y: 384, size: 150, weight: 'Bold', anchor: 'middle', tracking: 6 }), { delay: 0.45, dur: 0.8, dy: 30 })}</g>`);
 }
 
-const out = { 'welcome.svg': welcome(), 'detour_1.svg': detour1(), 'detour_2.svg': detour2(), 'detour_3.svg': detour3() };
+const out = {
+  'welcome.svg': welcome(), 'detour_1.svg': detour1(), 'detour_2.svg': detour2(), 'detour_3.svg': detour3(),
+  'detour_preview_1.svg': detourPreview(1), 'detour_preview_2.svg': detourPreview(2), 'detour_preview_3.svg': detourPreview(3),
+};
 for (const [name, body] of Object.entries(out)) {
   for (const dir of ['examples/media', 'public/examples/media']) writeFileSync(`${dir}/${name}`, body);
   console.log(`${name}: ${(body.length / 1024).toFixed(1)} KB`);
