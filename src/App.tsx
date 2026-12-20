@@ -9,7 +9,7 @@ import { useStore } from './store';
 import { HardwareMenu, HardwareModeBadge } from './ui/Hardware';
 import { disconnectHw, emergencyTorqueOff } from './runtime/hardware';
 import { holdAllMotors } from './runtime/motor';
-import { hardwareOutputsEnabled, setHardwareOutputsEnabled } from './runtime/outputGate';
+import { hardwareOutputsEnabled, setHardwareOutputsEnabled, subscribeHardwareOutputs } from './runtime/outputGate';
 import { startProjectorBroadcast, openProjectorWindow, autoOpenProjectorWindow } from './runtime/projectorOut';
 import { openMonitorWindow, startMonitorBroadcast } from './runtime/monitorOut';
 import { screenOut } from './three/screenOut';
@@ -170,7 +170,9 @@ export function App() {
     const initHost = window as unknown as { __lieuInitVersion?: string };
     if (initHost.__lieuInitVersion === 'SERVICE_V40') return;
     initHost.__lieuInitVersion = 'SERVICE_V40';
-    autoOpenProjectorWindow();
+    // A disconnected preview must never open the physical projector window.
+    subscribeHardwareOutputs(() => { if (hardwareOutputsEnabled()) void autoOpenProjectorWindow(); });
+    if (hardwareOutputsEnabled()) void autoOpenProjectorWindow();
     (async () => {
       const saved = readAutosave();
       let restored = false;

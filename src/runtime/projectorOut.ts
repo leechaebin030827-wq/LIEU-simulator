@@ -17,6 +17,7 @@ export const PROJ_FULLSCREEN_MSG = 'lieu-projector-fullscreen';
 /** Any click / key in the editor hands its user gesture to the projector window (Chrome capability delegation),
  *  so the output goes fullscreen (no browser title bar, no Windows taskbar) without clicking on the projector screen. */
 function delegateFullscreen(e: Event) {
+  if (!hardwareOutputsEnabled()) return;
   const w = projWin;
   if (!w || w.closed) return;
   // Delegating spends this gesture, so leave the ones that must open a popup alone.
@@ -102,10 +103,11 @@ export async function openProjectorWindow(reuse = false) {
   return true;
 }
 
-/** On editor start, opens the projector window by itself when a second display is attached. Browsers
+/** Once physical outputs are enabled, opens the projector window when a second display is attached. Browsers
  *  only allow a popup without a click once pop-ups are allowed for this site; until then it opens on
  *  the first click or key press in the editor. */
 export async function autoOpenProjectorWindow() {
+  if (!hardwareOutputsEnabled()) return;
   if ((window.screen as Screen & { isExtended?: boolean }).isExtended === false) return; // no second display
   // Projector = external display 1, TV = external display 2. With only one external display (the TV)
   // there is no projector: do not put a projector window on the TV (it shows the projector preview).
@@ -117,12 +119,13 @@ export async function autoOpenProjectorWindow() {
       if (details && details.screens.filter((s) => !s.isPrimary).length < 2) return;
     }
   } catch { /* permission name unknown in this browser: keep the old behaviour */ }
+  if (!hardwareOutputsEnabled()) return;
   void openProjectorWindow(true).then((opened) => {
     if (opened) return;
     const onGesture = () => {
       window.removeEventListener('pointerdown', onGesture, true);
       window.removeEventListener('keydown', onGesture, true);
-      void openProjectorWindow(true);
+      if (hardwareOutputsEnabled()) void openProjectorWindow(true);
     };
     window.addEventListener('pointerdown', onGesture, true);
     window.addEventListener('keydown', onGesture, true);
