@@ -228,17 +228,16 @@ function TransportBar({ pps, setPps }: { pps: number; setPps: (n: number) => voi
     <div className="transport">
       <button onClick={() => s.setTime(0)} title="Go to start">|◀</button>
       <button onClick={() => s.setTime(s.tSec - step)} title="Back 1 frame (←)">◀</button>
-      <button className={'playbtn' + (s.playing || s.preparing ? ' on' : '')} onClick={() => { unlockAudio(); s.playing || s.preparing ? s.pause() : playWithFinalMonitor(); }} style={{ width: 70 }} title="Play / Pause (Space)">{s.preparing ? '… 준비' : s.playing ? '❚❚ Pause' : '▶ Play'}</button>
+      <button className={'playbtn' + (s.playing || s.preparing ? ' on' : '')} onClick={() => { unlockAudio(); s.playing || s.preparing ? s.pause() : playWithFinalMonitor(); }} title="Play / Pause (Space)">{s.preparing ? '… 준비' : s.playing ? '❚❚ Pause' : '▶ Play'}</button>
       <button onClick={() => s.setTime(s.tSec + step)} title="Forward 1 frame (→)">▶</button>
       <button onClick={s.stop} title="Stop and return to start">■</button>
       <button className={s.seq.loop ? 'on' : ''} onClick={s.toggleLoop} title="Repeat from the start when the end is reached">↻ Loop</button>
-      <span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 120 }} title="Current time / total length">{fmt(s.tSec)} / {fmt(s.seq.durationSec)} s</span>
-      <span className="dim" title="뷰포트 모니터 영상의 실제 재생 프레임을 기준으로 동기화됩니다">영상 동기화 · {playbackRateAt(s.seq, s.tSec)}×</span>
-      <label className="dim" title="Total sequence length (seconds)">Length <input type="number" min={1} step={1} value={s.seq.durationSec} onChange={(e) => s.patchSeq((q) => { q.durationSec = Math.max(1, Number(e.target.value)); }, 'dur')} /></label>
-      <label className="dim" title="Snap keys and clips to this interval">Snap <select value={s.snapFps} onChange={(e) => useStore.setState({ snapFps: Number(e.target.value) })}><option value={0}>Off</option><option value={10}>1/10 s</option><option value={30}>1/30 s</option><option value={60}>1/60 s</option></select></label>
-      <button className={s.autoKey ? 'on' : ''} onClick={() => s.setAutoKey(!s.autoKey)} title="On: changing a value records a key (◆) at the current time. Off: unsaved temporary preview (LIVE)">◆ Auto-key {s.autoKey ? 'on' : 'off'}</button>
+      <span className="timecode" title="Current time / total length">{fmt(s.tSec)} <i>/</i> {fmt(s.seq.durationSec)} <small>s</small></span>
+      <span className="dim sync-rate" title="뷰포트 모니터 영상의 실제 재생 프레임을 기준으로 동기화됩니다">영상 동기화 · {playbackRateAt(s.seq, s.tSec)}×</span>
+      <label className="dim" title="Total sequence length (seconds)">길이 <input type="number" min={1} step={1} value={s.seq.durationSec} onChange={(e) => s.patchSeq((q) => { q.durationSec = Math.max(1, Number(e.target.value)); }, 'dur')} /></label>
+      <label className="dim" title="Snap keys and clips to this interval">간격 <select value={s.snapFps} onChange={(e) => useStore.setState({ snapFps: Number(e.target.value) })}><option value={0}>Off</option><option value={10}>1/10 s</option><option value={30}>1/30 s</option><option value={60}>1/60 s</option></select></label>
       <span style={{ flex: 1 }} />
-      <span className="dim" title="Zoom the timeline in/out">Zoom</span><input type="range" min={20} max={240} value={pps} onChange={(e) => setPps(Number(e.target.value))} style={{ width: 90 }} />
+      <label className="timeline-zoom dim" title="Zoom the timeline in/out">확대 <input type="range" min={20} max={240} value={pps} onChange={(e) => setPps(Number(e.target.value))} /></label>
     </div>
   );
 }

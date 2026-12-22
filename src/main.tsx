@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import '@fontsource/ibm-plex-mono/400.css';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/styles.css';
 
 async function mount() {

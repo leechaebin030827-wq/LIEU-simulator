@@ -13,7 +13,6 @@ import { LED_COUNT } from '../engine/types';
 import { audioDiagnostics, auditionAsset, playTestTone, stopAudition, unlockAudio } from '../runtime/audio';
 import { EyeStudio } from './EyeStudio';
 import { EyeLibrary } from './EyeLibrary';
-import { AxisLink, YawLink } from './YawLink';
 
 type Tab = 'motion' | 'ring' | 'eyes' | 'proj' | 'audio' | 'events' | 'screen' | 'rig' | 'status';
 
@@ -98,18 +97,16 @@ function Motion() {
   return (
     <>
       <Section title="Motion" right={<span className="dim small">4 axes</span>}>
-        <Axis label="Rail X" hint="forward / back" value={d.motion.railX * 1000} min={-300} max={50} step={1} unit="mm" digits={1} onChange={(v) => setMotion('railX', v / 1000)} path={{ type: 'motion', ch: 'railX' }} warnRange={[L.railX.range[0] * 1000, L.railX.range[1] * 1000]} />
-        <Axis label="Body" hint="whole robot around cylinder axis" value={d.motion.bodyYaw ?? 0} min={-180} max={180} step={1} unit="°" digits={1} onChange={(v) => setMotion('bodyYaw', v)} path={{ type: 'motion', ch: 'bodyYaw' }} warnRange={L.bodyYaw.range} />
-        <AxisLink axis="body" />
-        <Axis label="Yaw" hint="turn left / right" value={d.motion.yawY} min={-90} max={90} step={0.5} unit="°" digits={1} onChange={(v) => setMotion('yawY', v)} path={{ type: 'motion', ch: 'yawY' }} warnRange={L.yawY.range as [number, number]} />
-        <YawLink />
-        <Axis label="Tilt" hint="nod up / down" value={d.motion.tiltZ} min={-15} max={15} step={0.25} unit="°" digits={2} onChange={(v) => setMotion('tiltZ', v)} path={{ type: 'motion', ch: 'tiltZ' }} warnRange={L.tiltZ.range as [number, number]} />
-        <AxisLink axis="tilt" />
+        <Axis label="Rail X" hint="관객 쪽 / 모니터 쪽" value={d.motion.railX * 1000} min={-300} max={50} step={1} unit="mm" digits={1} onChange={(v) => setMotion('railX', v / 1000)} path={{ type: 'motion', ch: 'railX' }} warnRange={[L.railX.range[0] * 1000, L.railX.range[1] * 1000]} />
+        <Axis label="Body" hint="본체 회전" value={d.motion.bodyYaw ?? 0} min={-180} max={180} step={1} unit="°" digits={1} onChange={(v) => setMotion('bodyYaw', v)} path={{ type: 'motion', ch: 'bodyYaw' }} warnRange={L.bodyYaw.range} />
+        <Axis label="Yaw" hint="좌우 회전" value={d.motion.yawY} min={-90} max={90} step={0.5} unit="°" digits={1} onChange={(v) => setMotion('yawY', v)} path={{ type: 'motion', ch: 'yawY' }} warnRange={L.yawY.range as [number, number]} />
+        <Axis label="Tilt" hint="상하 끄덕임" value={d.motion.tiltZ} min={-15} max={15} step={0.25} unit="°" digits={2} onChange={(v) => setMotion('tiltZ', v)} path={{ type: 'motion', ch: 'tiltZ' }} warnRange={L.tiltZ.range as [number, number]} />
+        <div className="motion-state"><span aria-hidden /> 모터 미연결 · 프리뷰만 재생</div>
       </Section>
       <Section title="Quick poses" right={<span className="dim small">sets all four axes</span>}>
         <div className="chips">
           <button onClick={() => pose(0, 0, 0, 0)}>Center</button>
-          <button onClick={() => pose(-250, 0, 0, 0)}>Rail back</button>
+          <button onClick={() => pose(-250, 0, 0, 0)}>Rail −250</button>
           <button onClick={() => pose(0, -90, 20, 0)}>Body −90°</button>
           <button onClick={() => pose(0, 90, -20, 0)}>Body +90°</button>
           <button onClick={() => pose(0, 0, -45, 0)}>Yaw −45°</button>
@@ -117,7 +114,7 @@ function Motion() {
           <button onClick={() => pose(0, 0, 0, -10)}>Bow</button>
           <button onClick={() => pose(0, 0, 0, 10)}>Look up</button>
         </div>
-        <div className="note">Drag a slider, type a value, or step with − / +. Double-click a slider to reset it. The ◆ button keys the value at the current time. Body is the new ±180° cylinder-axis motor; physical output stays calibration-locked until its centre and gear ratio are measured.</div>
+        <div className="note">슬라이더나 숫자로 값을 조정하세요. ◆를 누르면 현재 시간에 키가 기록됩니다.</div>
       </Section>
     </>
   );
