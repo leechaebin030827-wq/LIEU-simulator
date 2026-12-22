@@ -520,6 +520,13 @@ describe('project IO', () => {
 });
 
 describe('rig', () => {
+  it('moves the preview toward the monitor as authored rail values increase', () => {
+    const rig = defaultRig();
+    const x = (railX: number) => computeStageMatrices({ railX, yawY: 0, tiltZ: 0 }, rig).carriage.elements[12];
+    expect(x(-0.12)).toBeCloseTo(-0.12);
+    expect(x(-0.04)).toBeLessThan(x(-0.12));
+    expect(x(-0.14)).toBeGreaterThan(x(-0.12));
+  });
   it('keeps the projector hit directly below its moving origin', () => {
     expect(downwardFloorHit([1.2, 0.5, -0.7], -1.4)).toEqual([1.2, -1.4, -0.7]);
     expect(downwardFloorHit([-2, 4, 3], -1.4)).toEqual([-2, -1.4, 3]);

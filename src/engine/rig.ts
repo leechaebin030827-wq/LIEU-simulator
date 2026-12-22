@@ -4,6 +4,11 @@ import type { MotionState, RigState, StageId, Vec3 } from './types';
 export const DEG = Math.PI / 180;
 export type StageMatrices = Record<StageId, Matrix4>;
 
+// The model faces +X, while the measured rail's increasing values travel toward the monitor.
+// Keep the authored default (-0.12 m) in place when reflecting the preview direction.
+const RAIL_DEFAULT_X = -0.12;
+export const previewRailX = (railX: number) => 2 * RAIL_DEFAULT_X - railX;
+
 function aboutPivot(axis: 'y' | 'z', angleRad: number, pivot: Vec3): Matrix4 {
   const T = new Matrix4().makeTranslation(pivot[0], pivot[1], pivot[2]);
   const R = axis === 'y' ? new Matrix4().makeRotationY(angleRad) : new Matrix4().makeRotationZ(angleRad);
@@ -19,7 +24,7 @@ function aboutPivot(axis: 'y' | 'z', angleRad: number, pivot: Vec3): Matrix4 {
  * Pivots are expressed in the REST world frame (hypothesis, user editable).
  */
 export function computeStageMatrices(m: MotionState, rig: Pick<RigState, 'pivots'>): StageMatrices {
-  const carriage = new Matrix4().makeTranslation(m.railX, m.liftY ?? 0, 0)
+  const carriage = new Matrix4().makeTranslation(previewRailX(m.railX), m.liftY ?? 0, 0)
     .multiply(aboutPivot('y', (m.bodyYaw ?? 0) * DEG, rig.pivots.yaw));   // bodyYaw is the parent of every moving stage
   const yaw = carriage.clone().multiply(aboutPivot('y', m.yawY * DEG, rig.pivots.yaw));
   const tilt = carriage.clone().multiply(aboutPivot('z', m.tiltZ * DEG, rig.pivots.tilt)).multiply(aboutPivot('y', m.yawY * DEG, rig.pivots.yaw));

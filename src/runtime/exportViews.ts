@@ -1,3 +1,5 @@
+import { previewRailX } from '../engine/rig';
+
 /** Multi-view video layout (16:9): one full-height vertical close-up on the left, four other viewpoints in a 2x2 grid beside it, a slim info bar under the grid. */
 export type V3 = [number, number, number];
 export type CamPose = { pos: V3; target: V3; up?: V3; fov: number };
@@ -25,7 +27,7 @@ export function views(size: SizeKey): ViewDef[] {
   return [
     // full-height vertical close-up: straight at the face from the front, camera a little below the eyes looking up (low angle)
     { id: 'closeup', label: 'CLOSE-UP', sub: 'FRONT · LOW ANGLE', rect: L.closeup,
-      pose: (m) => ({ pos: [m.railX + 0.62, -0.15 + m.liftY, 0], target: [m.railX, 0.035 + m.liftY, 0], fov: 32 }) },
+      pose: (m) => ({ pos: [previewRailX(m.railX) + 0.62, -0.15 + m.liftY, 0], target: [previewRailX(m.railX), 0.035 + m.liftY, 0], fov: 32 }) },
     { id: 'three', label: '3/4 FRONT', sub: 'WHOLE UNIT', rect: L.cells[0], pose: () => ({ pos: [1.35, -0.15, -1.75], target: [-0.35, -0.55, 0], fov: 38 }) },
     { id: 'side', label: 'SIDE', sub: 'RAIL TRAVEL', rect: L.cells[1], pose: () => ({ pos: [-0.12, -0.45, 2.3], target: [-0.12, -0.45, 0], fov: 36 }) },
     { id: 'top', label: 'TOP', sub: 'YAW · RAIL', rect: L.cells[2], pose: () => ({ pos: [-0.13, 1.7, 0.001], target: [-0.13, 0, 0], up: [1, 0, 0], fov: 36 }) },
