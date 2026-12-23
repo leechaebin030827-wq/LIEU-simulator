@@ -256,6 +256,14 @@ export function App() {
           } else {
             toast(`Restored previous work (${timeLabel(saved.savedAt)}). To start over, press 'New'.`, 'ok', 6000);
           }
+          const restoredShow = useStore.getState().seq;
+          const danceClip = (clip: { id: string; assetId: string }) =>
+            /^proj_night_[012]$/.test(clip.id) && /^media\/aegyo_(stars_[13]|hearts)\.svg$/.test(clip.assetId);
+          if (restoredShow.id === '08_exhibition_final' && restoredShow.tracks.projector.clips.some(danceClip)) {
+            useStore.getState().patchSeq((seq) => {
+              seq.tracks.projector.clips = seq.tracks.projector.clips.filter((clip) => !danceClip(clip));
+            });
+          }
           restored = true;
         } catch { /* fall through to preset */ }
       }

@@ -3870,27 +3870,6 @@
           "toSec": 59.6,
           "assetId": "media/detour_3.svg",
           "visible": true
-        },
-        {
-          "id": "proj_night_0",
-          "fromSec": 63,
-          "toSec": 71.05,
-          "assetId": "media/aegyo_stars_1.svg",
-          "visible": true
-        },
-        {
-          "id": "proj_night_1",
-          "fromSec": 71.05,
-          "toSec": 74.232,
-          "assetId": "media/aegyo_hearts.svg",
-          "visible": true
-        },
-        {
-          "id": "proj_night_2",
-          "fromSec": 74.232,
-          "toSec": 82.24,
-          "assetId": "media/aegyo_stars_3.svg",
-          "visible": true
         }
       ],
       "properties": {

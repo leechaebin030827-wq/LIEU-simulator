@@ -341,7 +341,6 @@ describe('evaluateSequenceAt', () => {
     expect(seq.tracks.projector.clips.map((clip) => clip.assetId)).toEqual([
       'media/welcome.svg', 'media/seatbelt_lock_open.svg', 'media/seatbelt_lock_engage.svg', 'media/seatbelt_lock_locked.svg', 'media/weather_today.svg',
       'media/detour_1.svg', 'media/detour_2.svg', 'media/detour_3.svg',
-      'media/aegyo_stars_1.svg', 'media/aegyo_hearts.svg', 'media/aegyo_stars_3.svg',
     ]);
     expect(evaluateSequenceAt(seq, 2).projector.activeClips[0]?.assetId).toBe('media/welcome.svg');
     expect(evaluateSequenceAt(seq, 1.7).projector.opacity).toBeCloseTo(0.78, 2);
@@ -368,7 +367,7 @@ describe('evaluateSequenceAt', () => {
     expect(floorArtworkHeadingDeg('media/welcome.svg', 'carriage', -19, -17, 0, 90)).toBe(71);
     // Every graphic eases in and out over ~0.8-1 s and stays a while at full (not a 3 s flash with a 0.4 s cut).
     const projOpacity = (t: number) => evaluateSequenceAt(seq, t).projector.opacity;
-    for (const [from, to] of [[0.7, 6.5], [7, 13.55], [29.1, 34.4], [43.9, 59.6], [63, 82.24]]) {
+    for (const [from, to] of [[0.7, 6.5], [7, 13.55], [29.1, 34.4], [43.9, 59.6]]) {
       expect(projOpacity(from + 0.01)).toBeLessThan(0.05);
       expect(projOpacity(from + 0.4)).toBeGreaterThan(0.2);
       expect(projOpacity(from + 0.4)).toBeLessThan(0.65);
@@ -387,7 +386,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, 44.4).motion.bodyYaw).toBeLessThan(100);
     expect(evaluateSequenceAt(seq, 54).projector.activeClips[0]?.assetId).toBe('media/detour_3.svg');
     expect(evaluateSequenceAt(seq, 59).projector.activeClips[0]?.assetId).toBe('media/detour_3.svg'); // into the resumed drive
-    expect(evaluateSequenceAt(seq, 78).projector.activeClips[0]?.assetId).toBe('media/aegyo_stars_3.svg');
+    expect(evaluateSequenceAt(seq, 78).projector.activeClips).toEqual([]);
     // Night eyes: smiling, a wink, and a beating mini heart.
     expect(evaluateSequenceAt(seq, 64).eyes.left).toEqual(smileL);
     expect(evaluateSequenceAt(seq, beat(12) + 0.1).eyes.right).toEqual(smileR);
@@ -395,7 +394,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, beat(16) + 0.1).eyes.left).toEqual([0, 40, 56, 56, 16, 0, 0, 0]);
     expect(evaluateSequenceAt(seq, beat(17) + 0.1).eyes.left).toEqual([0, 0, 40, 56, 16, 0, 0, 0]);
     expect(evaluateSequenceAt(seq, beat(18) + 0.1).eyes.right).toEqual([0, 20, 28, 28, 8, 0, 0, 0]);
-    expect(evaluateSequenceAt(seq, beat(18)).projector.activeClips[0]?.assetId).toBe('media/aegyo_hearts.svg');
+    expect(evaluateSequenceAt(seq, beat(18)).projector.activeClips).toEqual([]);
     expect(evaluateSequenceAt(seq, beat(30)).eyes.left).toEqual(smileL);
     // The sparkle sound comes with the face's return on the lead synth.
     expect(seq.tracks.audio.find((clip) => clip.id === 'aegyo_sparkle')?.fromSec).toBe(beat(32));
