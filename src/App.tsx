@@ -189,11 +189,13 @@ export function App() {
           const hasOldFinalDynamics = restoredSeq.id === '08_exhibition_final'
             && ['[MOTION_V80]', '[NIGHT_DANCE_V4]', '[SHOW_TIMING_V2]', '[BGM_COMEDY_V1]', '[RAIL_DEFAULT_V2]'].some((tag) => !restoredSeq.notes?.includes(tag));
           const needsFinalVoice = restoredSeq.id === '08_exhibition_final' && !restoredSeq.notes?.includes('[VOICE_EUNHA_V2]');
+          const needsEarlierWeather = restoredSeq.id === '08_exhibition_final' && !restoredSeq.notes?.includes('[WEATHER_EARLY_V1]');
+          const needsArrivalVoice = restoredSeq.id === '03_arrival' && !restoredSeq.notes?.includes('[VOICE_ARRIVAL_V1]');
           if (restoredSeq.id === '08_exhibition_final'
             && (!restoredSeq.tracks.motion.bodyYaw?.keys.length || hasLegacyIconEyes || hasWrongFinalProjection || hasOldFinalDynamics)) {
             await loadPresetData('08_exhibition_final');
             toast('Final Exhibition을 최신 버전(레일 디폴트 위치·기본 배경음 교체·보라 기본색·날씨 하늘색·공사 주황 로딩·주황/흰색 숨쉬기·우회 주황·부드러운 링·밤 애교·영상 음소거)으로 갱신했습니다.', 'ok', 6000);
-          } else if (needsFinalVoice) {
+          } else if (needsFinalVoice || needsEarlierWeather) {
             const response = await fetch(`${import.meta.env.BASE_URL}examples/08_exhibition_final.lieu.json`, { cache: 'no-store' });
             if (!response.ok) throw new Error(`음성 프리셋 로드 실패 (${response.status})`);
             const preset = validateSequence(await response.json());
@@ -204,9 +206,42 @@ export function App() {
               const bgm = seq.tracks.audio.find((clip) => clip.id === 'bgm_ambient');
               const presetBgm = preset.tracks.audio.find((clip) => clip.id === 'bgm_ambient');
               if (bgm && presetBgm) bgm.gainTrack = presetBgm.gainTrack;
-              seq.notes = `${seq.notes ?? ''} [VOICE_EUNHA_V2]`.trim();
+              if (needsEarlierWeather) {
+                for (const axis of ['bodyYaw', 'yawY', 'tiltZ'] as const) {
+                  const latest = new Map(preset.tracks.motion[axis]?.keys.map((key) => [key.id, key.tSec]));
+                  for (const key of seq.tracks.motion[axis]?.keys ?? []) if (key.tSec >= 27.8 && key.tSec <= 34.2) key.tSec = latest.get(key.id) ?? key.tSec;
+                }
+                for (const side of ['left', 'right'] as const) {
+                  const latest = new Map(preset.tracks.eyes[side].keys.map((key) => [key.id, key.tSec]));
+                  for (const key of seq.tracks.eyes[side].keys) if (key.tSec >= 29 && key.tSec <= 34.8) key.tSec = latest.get(key.id) ?? key.tSec;
+                }
+                const weather = seq.tracks.projector.clips.find((clip) => clip.id === 'proj_weather');
+                const presetWeather = preset.tracks.projector.clips.find((clip) => clip.id === 'proj_weather');
+                if (weather && presetWeather) { weather.fromSec = presetWeather.fromSec; weather.toSec = presetWeather.toSec; }
+                const opacityTimes = new Map(preset.tracks.projector.properties.opacity.keys.map((key) => [key.id, key.tSec]));
+                for (const key of seq.tracks.projector.properties.opacity.keys) if (key.id.startsWith('proj_op_weather_')) key.tSec = opacityTimes.get(key.id) ?? key.tSec;
+                for (const id of ['fx_greeting_hold', 'fx_cruise_base_in', 'fx_weather_sky', 'fx_cruise_base_mid']) {
+                  const effect = seq.tracks.ring24.effects.find((item) => item.id === id);
+                  const latest = preset.tracks.ring24.effects.find((item) => item.id === id);
+                  if (effect && latest) { effect.fromSec = latest.fromSec; effect.toSec = latest.toSec; }
+                }
+              }
+              seq.notes = `${seq.notes ?? ''}${needsFinalVoice ? ' [VOICE_EUNHA_V2]' : ''}${needsEarlierWeather ? ' [WEATHER_EARLY_V1]' : ''}`.trim();
             });
-            toast('기존 작업에 루의 음성 대사 6개를 추가했습니다.', 'ok', 6000);
+            toast('기존 작업에 최신 음성·날씨 타이밍을 반영했습니다.', 'ok', 6000);
+          } else if (needsArrivalVoice) {
+            const response = await fetch(`${import.meta.env.BASE_URL}examples/03_arrival.lieu.json`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`하차 음성 로드 실패 (${response.status})`);
+            const preset = validateSequence(await response.json());
+            const voice = preset.tracks.audio.find((clip) => clip.id === 'lieu_voice_arrival');
+            if (voice) {
+              useStore.getState().registerBuiltin(voice.assetId);
+              useStore.getState().patchSeq((seq) => {
+                seq.tracks.audio = [...seq.tracks.audio.filter((clip) => clip.id !== voice.id), voice];
+                seq.notes = `${seq.notes ?? ''} [VOICE_ARRIVAL_V1]`.trim();
+              });
+            }
+            toast('기존 하차 시나리오에 안내 음성을 추가했습니다.', 'ok', 6000);
           } else {
             toast(`Restored previous work (${timeLabel(saved.savedAt)}). To start over, press 'New'.`, 'ok', 6000);
           }

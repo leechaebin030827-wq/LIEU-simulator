@@ -5,7 +5,7 @@
 //   Projection: every graphic fades in and out over 0.8-1 s (smoothstep) and stays until the next
 //     beat of the show needs the floor, instead of 3 s with a 0.4 s cut:
 //       welcome  0.7 - 6.5    (until the head is back at the front, before the seat check at 6.83)
-//       weather  29.6 - 34.9  (look up, back, the little nod; before the caution sound at 35.15)
+//       weather  29.1 - 34.4  (look up, back, the little nod; before the caution sound at 35.15)
 //       detour   43.9 - 59.6  (from the moment it turns away from the monitor and heads back,
 //                              "go straight" held into the resumed drive)
 //       night    63.0 - 82.24 (in on the drop at 63.777, glitter through the bow to the end)
@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const FILES = ['examples/08_exhibition_final.lieu.json', 'public/examples/08_exhibition_final.lieu.json'];
 const CLIPS = {
   proj_welcome: [0.7, 6.5],
-  proj_weather: [29.6, 34.9],
+  proj_weather: [29.1, 34.4],
   proj_detour_1: [43.9, 48.8],
   proj_detour_2: [48.8, 53.6],
   proj_detour_3: [53.6, 59.6],
@@ -26,7 +26,7 @@ const CLIPS = {
 // [t, opacity]; the last key of each graphic holds 0 until the next one
 const OPACITY = [
   ['0', 0, 0], ['1', 0.7, 0], ['2', 1.6, 0.78], ['3', 5.6, 0.78], ['4', 6.5, 0, 'hold'],
-  ['weather_0', 29.6, 0], ['weather_1', 30.4, 0.85], ['weather_2', 34.1, 0.85], ['weather_3', 34.9, 0, 'hold'],
+  ['weather_0', 29.1, 0], ['weather_1', 29.9, 0.85], ['weather_2', 33.6, 0.85], ['weather_3', 34.4, 0, 'hold'],
   ['7', 43.9, 0], ['8', 44.7, 0.85], ['9', 58.6, 0.85], ['10', 59.6, 0, 'hold'],
   ['11', 63.0, 0], ['12', 63.777, 0.85], ['13', 81.24, 0.85], ['14', 82.24, 0, 'hold'],
 ];

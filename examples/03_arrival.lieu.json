@@ -6,7 +6,7 @@
   "fps": 30,
   "loop": false,
   "demoPreviewOnly": true,
-  "notes": "PREVIEW ONLY. 도착: 기본 위치 -> 앞으로 나와 곧 도착 안내 -> 차 안 둘러보기 -> 웃으며 작별 인사 -> 문 쪽(루 기준 오른쪽)으로 안내 -> 기본 위치 복귀. 문 방향의 yaw 부호(+)는 가정값입니다.",
+  "notes": "PREVIEW ONLY. 도착: 기본 위치 -> 앞으로 나와 곧 도착 안내 -> 차 안 둘러보기 -> 웃으며 작별 인사 -> 문 쪽(루 기준 오른쪽)으로 안내 -> 기본 위치 복귀. 문 방향의 yaw 부호(+)는 가정값입니다. [VOICE_ARRIVAL_V1] 도착과 하차 안내 대사를 작별 인사·문 쪽 안내 장면에 재생합니다.",
   "tracks": {
     "motion": {
       "railX": {
@@ -32,13 +32,13 @@
           },
           {
             "id": "rail_3",
-            "tSec": 25.0,
+            "tSec": 25,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
           {
             "id": "rail_4",
-            "tSec": 28.0,
+            "tSec": 28,
             "value": -0.06,
             "interpolationToNext": "smoothstep"
           },
@@ -109,7 +109,7 @@
           },
           {
             "id": "yaw_9",
-            "tSec": 25.0,
+            "tSec": 25,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
@@ -174,7 +174,7 @@
           },
           {
             "id": "tilt_8",
-            "tSec": 17.0,
+            "tSec": 17,
             "value": 0,
             "interpolationToNext": "smoothstep"
           },
@@ -555,7 +555,7 @@
           "id": "near_glow",
           "type": "breathe",
           "fromSec": 2.8000000000000003,
-          "toSec": 14.0,
+          "toSec": 14,
           "seed": 2,
           "priority": 1,
           "blend": "max",
@@ -592,8 +592,8 @@
         {
           "id": "bye_glow",
           "type": "breathe",
-          "fromSec": 14.0,
-          "toSec": 25.0,
+          "fromSec": 14,
+          "toSec": 25,
           "seed": 3,
           "priority": 1,
           "blend": "max",
@@ -630,7 +630,7 @@
         {
           "id": "idle_b",
           "type": "breathe",
-          "fromSec": 28.0,
+          "fromSec": 28,
           "toSec": 30.5,
           "seed": 4,
           "priority": 1,
@@ -3825,7 +3825,7 @@
       {
         "id": "cue2",
         "fromSec": 13.2,
-        "toSec": 14.0,
+        "toSec": 14,
         "assetId": "media/sfx_cue.wav",
         "mediaOffsetSec": 0,
         "gain": 0.6,
@@ -3857,7 +3857,7 @@
       },
       {
         "id": "chime",
-        "fromSec": 14.0,
+        "fromSec": 14,
         "toSec": 15.6,
         "assetId": "media/intro-chime.wav",
         "mediaOffsetSec": 0,
@@ -3868,7 +3868,7 @@
       },
       {
         "id": "nod",
-        "fromSec": 15.0,
+        "fromSec": 15,
         "toSec": 15.5,
         "assetId": "media/sfx_nod.wav",
         "mediaOffsetSec": 0,
@@ -3879,7 +3879,7 @@
       },
       {
         "id": "turn",
-        "fromSec": 17.0,
+        "fromSec": 17,
         "toSec": 18.85,
         "assetId": "media/sfx_turn.wav",
         "mediaOffsetSec": 0,
@@ -3913,7 +3913,7 @@
       {
         "id": "cue3",
         "fromSec": 24.2,
-        "toSec": 25.0,
+        "toSec": 25,
         "assetId": "media/sfx_cue.wav",
         "mediaOffsetSec": 0,
         "gain": 0.6,
@@ -3924,7 +3924,7 @@
       {
         "id": "glide2",
         "fromSec": 25.2,
-        "toSec": 28.0,
+        "toSec": 28,
         "assetId": "media/sfx_glide.wav",
         "mediaOffsetSec": 0,
         "gain": 0.5,
@@ -3942,6 +3942,18 @@
         "fadeInSec": 0.002,
         "fadeOutSec": 0.02,
         "loop": false
+      },
+      {
+        "id": "lieu_voice_arrival",
+        "fromSec": 14.6,
+        "toSec": 24.004,
+        "assetId": "media/lieu_voice_arrival.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
       }
     ],
     "events": [
@@ -3989,7 +4001,7 @@
       },
       {
         "id": "ev3",
-        "tSec": 14.0,
+        "tSec": 14,
         "type": "scene",
         "payload": {
           "title": "④ 도착 · 작별 인사",
@@ -4017,7 +4029,7 @@
       },
       {
         "id": "ev5",
-        "tSec": 25.0,
+        "tSec": 25,
         "type": "scene",
         "payload": {
           "title": "⑥ 기본 위치로 복귀",
@@ -4037,7 +4049,7 @@
       },
       {
         "id": "ev7",
-        "tSec": 14.0,
+        "tSec": 14,
         "type": "vehicle_arrived_destination",
         "payload": {}
       },

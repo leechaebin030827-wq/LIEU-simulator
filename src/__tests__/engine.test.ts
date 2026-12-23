@@ -18,6 +18,15 @@ const ex = (f: string) => JSON.parse(readFileSync(`examples/${f}`, 'utf8'));
 const examples = readdirSync('examples').filter((f) => f.endsWith('.lieu.json') && !f.startsWith('_backup_'));
 
 describe('evaluateSequenceAt', () => {
+  it('plays the arrival announcement during the goodbye and door guidance', () => {
+    const seq = validateSequence(ex('03_arrival.lieu.json'));
+    const voice = seq.tracks.audio.find((clip) => clip.id === 'lieu_voice_arrival')!;
+    const goodbye = seq.tracks.projector.clips.find((clip) => clip.assetId === 'media/goodbye.svg')!;
+    expect(voice).toEqual(expect.objectContaining({ fromSec: goodbye.fromSec, toSec: 24.004, nativeRate: true }));
+    expect(voice.toSec).toBeLessThan(goodbye.toSec);
+    expect(readFileSync(`public/examples/${voice.assetId}`).length).toBeGreaterThan(0);
+    expect(evaluateSequenceAt(seq, 16.8).activeAudio.map((clip) => clip.id)).toContain(voice.id);
+  });
   it('final exhibition stays aligned and presents the opening welcome to the right-side guest', () => {
     const seq = validateSequence(ex('08_exhibition_final.lieu.json'));
     expect(seq.durationSec).toBeCloseTo(92.24, 2);
@@ -146,23 +155,23 @@ describe('evaluateSequenceAt', () => {
     for (let t = 25.86; t < 26.9; t += 0.04) expect(evaluateSequenceAt(seq, t + 0.04).motion.tiltZ).toBeLessThan(evaluateSequenceAt(seq, t).motion.tiltZ);
     expect(evaluateSequenceAt(seq, 27.37).eyes.left).toEqual([0, 0, 0, 56, 0, 0, 0, 0]);
     expect(evaluateSequenceAt(seq, 27.37).eyes.right).toEqual([0, 8, 28, 28, 28, 0, 0, 0]);
-    expect(evaluateSequenceAt(seq, 28.6).motion).toEqual(expect.objectContaining({ bodyYaw: 0, yawY: 0 }));
+    expect(evaluateSequenceAt(seq, 28.1).motion).toEqual(expect.objectContaining({ bodyYaw: 0, yawY: 0 }));
     expect(seq.tracks.ring24.effects.find((effect) => effect.fromSec <= 25.5 && effect.toSec > 25.5)?.id).toBe('fx_single_breath');
     // After the weather the ring rests in purple, then the construction lights come in before the car stops.
     const sceneAt = (t: number) => seq.tracks.ring24.effects.find((effect) => effect.priority === 0 && effect.fromSec <= t && effect.toSec > t);
-    expect(sceneAt(32)).toEqual(expect.objectContaining({ id: 'fx_weather_sky', toSec: 32.8 }));
-    expect(sceneAt(34.3)).toEqual(expect.objectContaining({ id: 'fx_cruise_base_mid', fromSec: 32.8, toSec: 35.3 }));
+    expect(sceneAt(32)).toEqual(expect.objectContaining({ id: 'fx_weather_sky', toSec: 32.3 }));
+    expect(sceneAt(34.3)).toEqual(expect.objectContaining({ id: 'fx_cruise_base_mid', fromSec: 32.3, toSec: 35.3 }));
     expect(sceneAt(36)).toEqual(expect.objectContaining({ id: 'fx_construction_load', fromSec: 35.3 }));
     expect(evaluateSequenceAt(seq, 34.3).ring24.pixels[0]).toEqual([140, 70, 200, 12]);
     // Cruise beat: look up to the left while today's weather is projected, then a small smile.
     // Comes up from the greeting nod straight into the look up-left.
-    for (let t = 28.33; t < 29.85; t += 0.05) expect(evaluateSequenceAt(seq, t + 0.05).motion.tiltZ).toBeGreaterThan(evaluateSequenceAt(seq, t).motion.tiltZ);
-    expect(evaluateSequenceAt(seq, 31).motion).toEqual(expect.objectContaining({ bodyYaw: -10, yawY: -35, tiltZ: 12 }));
+    for (let t = 27.83; t < 29.35; t += 0.05) expect(evaluateSequenceAt(seq, t + 0.05).motion.tiltZ).toBeGreaterThan(evaluateSequenceAt(seq, t).motion.tiltZ);
+    expect(evaluateSequenceAt(seq, 30.5).motion).toEqual(expect.objectContaining({ bodyYaw: -10, yawY: -35, tiltZ: 12 }));
     expect(evaluateSequenceAt(seq, 30).eyes.left).toEqual([32, 112, 112, 112, 112, 32, 0, 0]);
     expect(evaluateSequenceAt(seq, 32.5).projector.activeClips[0]?.assetId).toBe('media/weather_today.svg');
     expect(evaluateSequenceAt(seq, 32.5).projector.opacity).toBeCloseTo(0.85, 2);
-    expect(evaluateSequenceAt(seq, 34).projector.opacity).toBeCloseTo(0.85, 2); // stays through the nod
-    expect(evaluateSequenceAt(seq, 34.9).projector.activeClips).toHaveLength(0); // gone before the caution sound
+    expect(evaluateSequenceAt(seq, 33.4).projector.opacity).toBeCloseTo(0.85, 2); // stays through the nod
+    expect(evaluateSequenceAt(seq, 34.4).projector.activeClips).toHaveLength(0); // gone before the caution sound
     expect(evaluateSequenceAt(seq, 34).eyes.left).toEqual(smileL);
     expect(evaluateSequenceAt(seq, 34.2).motion).toEqual(expect.objectContaining({ bodyYaw: 0, yawY: 0, tiltZ: 0 }));
     expect(evaluateSequenceAt(seq, 38.4).eyes.intensity).toBeCloseTo(0.82, 2);
@@ -343,7 +352,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, 8).projector.activeClips).toEqual([]);
     // Every graphic eases in and out over ~0.8-1 s and stays a while at full (not a 3 s flash with a 0.4 s cut).
     const projOpacity = (t: number) => evaluateSequenceAt(seq, t).projector.opacity;
-    for (const [from, to] of [[0.7, 6.5], [29.6, 34.9], [43.9, 59.6], [63, 82.24]]) {
+    for (const [from, to] of [[0.7, 6.5], [29.1, 34.4], [43.9, 59.6], [63, 82.24]]) {
       expect(projOpacity(from + 0.01)).toBeLessThan(0.05);
       expect(projOpacity(from + 0.4)).toBeGreaterThan(0.2);
       expect(projOpacity(from + 0.4)).toBeLessThan(0.65);
@@ -389,7 +398,7 @@ describe('evaluateSequenceAt', () => {
     const voices = seq.tracks.audio.filter((clip) => clip.id.startsWith('lieu_voice_'));
     expect(voices).toHaveLength(6);
     expect(voices.every((clip) => clip.nativeRate && clip.gain > 0 && readFileSync(`public/examples/${clip.assetId}`).length > 0)).toBe(true);
-    expect(voices.map((clip) => clip.fromSec)).toEqual([1.1, 6.9, 14.05, 29.7, 38.4, 52.2]);
+    expect(voices.map((clip) => clip.fromSec)).toEqual([1.1, 6.9, 14.05, 29.2, 38.4, 52.2]);
     expect(evaluateSequenceAt(seq, 0.9).activeAudio.map((clip) => clip.id)).not.toContain('lieu_voice_welcome');
     expect(evaluateSequenceAt(seq, 1.2).activeAudio.map((clip) => clip.id)).toContain('lieu_voice_welcome');
     expect(elapsedAtScenarioTime(seq, voices[0].toSec) - elapsedAtScenarioTime(seq, voices[0].fromSec)).toBeCloseTo(3.12, 2);
