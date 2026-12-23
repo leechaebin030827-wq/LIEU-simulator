@@ -3,7 +3,6 @@ import { useStore } from '../store';
 import { SCREEN_H, SCREEN_W, screenOut } from '../three/screenOut';
 import { getHwStatus, subscribeHw } from '../runtime/hardware';
 import { hardwareOutputsEnabled, subscribeHardwareOutputs } from '../runtime/outputGate';
-import { DevOverlay } from './DevOverlay';
 
 /** Full-screen monitor mirror only during a physical show; offline Play stays in the 3D preview. */
 export function FinalMonitor() {
@@ -32,5 +31,5 @@ export function FinalMonitor() {
   }, [active]);
 
   if (!active) return null;
-  return <div className="final-monitor"><canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} /><DevOverlay source={() => window} /></div>;
+  return <div className="final-monitor"><canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} /></div>;
 }

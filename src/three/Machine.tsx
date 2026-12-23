@@ -421,7 +421,7 @@ export function Machine({ previewPaused = false }: { previewPaused?: boolean }) 
       : screenSource !== lastScreenSource.current || screenSig !== lastScreenSig.current || now - lastScreenDrawAt.current >= 1000;
     if (drawScreen) {
       const previewOnly = !hardwareOutputsEnabled();
-      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: previewOnly ? null : projectorMinimap(st, s.playing), preparing: s.preparing, previewOnly });
+      composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: previewOnly || s.preparing || s.playing ? null : projectorMinimap(st, false), preparing: s.preparing, previewOnly });
       const loopCue = s.seq.tracks.events.find((e) => e.type === 'screen_loop_transition');
       if (loopCue) {
         const p = loopCue.payload as { from: number; mid?: number; blackFrom?: number; blackUntil?: number; to: number };

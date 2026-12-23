@@ -14,6 +14,7 @@ export function ScreenOut() {
   const [hint, setHint] = useState(true);
   const [fsError, setFsError] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [playbackActive, setPlaybackActive] = useState(false);
   const projectorMissing = useProjectorMissing();
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function ScreenOut() {
       const ctx = dst.getContext('2d');
       if (!ctx) return;
       const active = sourceWindow ? !!sourceWindow.__lieuHardwarePlaybackActive : fallbackActive;
+      if (showing !== active) setPlaybackActive(active);
       showing = active;
       if (!active) {
         ctx.fillStyle = '#000';
@@ -117,10 +119,7 @@ export function ScreenOut() {
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', overflow: 'hidden', background: '#000', cursor: hint ? 'pointer' : 'none' }}>
       <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} style={{ display: 'block', width: '100vw', height: '100vh', objectFit: 'contain' }} />
-      {/* No projector connected: the TV also shows the status panel and, upright, what the projector would show. */}
-      {/* The projector picture itself is drawn into the TV picture (top-right minimap, three/screenOut.ts);
-          the status panel moves to the top-left so it does not cover it. */}
-      <DevOverlay source={() => window.opener as Window | null} always={projectorMissing} />
+      {!playbackActive && <DevOverlay source={() => window.opener as Window | null} always={projectorMissing} />}
       {hint && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 18, color: '#aaa', textAlign: 'center', font: '14px system-ui' }}>TV 화면을 한 번 클릭하면 완전한 전체화면이 됩니다</div>}
       {!isFullscreen && <div style={{ position: 'absolute', top: import.meta.env.DEV ? 'auto' : 18, bottom: import.meta.env.DEV ? 48 : 'auto', right: 18, display: 'grid', justifyItems: 'end', gap: 8 }}>
         <button onClick={(e) => { e.stopPropagation(); enterTv(); }} style={{ padding: '14px 20px', border: '1px solid rgba(255,255,255,.4)', borderRadius: 12, background: 'rgba(0,0,0,.72)', color: '#fff', font: '600 16px system-ui', cursor: 'pointer' }}>TV로 보내기 · 전체화면</button>
