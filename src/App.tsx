@@ -188,7 +188,7 @@ export function App() {
               || restoredSeq.tracks.projector.clips.some((clip) => clip.assetId === 'media/seatbelt.svg'));
           const hasOldFinalDynamics = restoredSeq.id === '08_exhibition_final'
             && ['[MOTION_V80]', '[NIGHT_DANCE_V4]', '[SHOW_TIMING_V2]', '[BGM_COMEDY_V1]', '[RAIL_DEFAULT_V2]'].some((tag) => !restoredSeq.notes?.includes(tag));
-          const needsFinalVoice = restoredSeq.id === '08_exhibition_final' && !restoredSeq.notes?.includes('[VOICE_EUNHA_V1]');
+          const needsFinalVoice = restoredSeq.id === '08_exhibition_final' && !restoredSeq.notes?.includes('[VOICE_EUNHA_V2]');
           if (restoredSeq.id === '08_exhibition_final'
             && (!restoredSeq.tracks.motion.bodyYaw?.keys.length || hasLegacyIconEyes || hasWrongFinalProjection || hasOldFinalDynamics)) {
             await loadPresetData('08_exhibition_final');
@@ -204,7 +204,7 @@ export function App() {
               const bgm = seq.tracks.audio.find((clip) => clip.id === 'bgm_ambient');
               const presetBgm = preset.tracks.audio.find((clip) => clip.id === 'bgm_ambient');
               if (bgm && presetBgm) bgm.gainTrack = presetBgm.gainTrack;
-              seq.notes = `${seq.notes ?? ''} [VOICE_EUNHA_V1]`.trim();
+              seq.notes = `${seq.notes ?? ''} [VOICE_EUNHA_V2]`.trim();
             });
             toast('기존 작업에 루의 음성 대사 6개를 추가했습니다.', 'ok', 6000);
           } else {
