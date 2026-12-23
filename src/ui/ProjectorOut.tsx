@@ -37,7 +37,7 @@ function ProjectorView({ m, hint, onToggleFs }: { m: ProjMsg | null; hint: boole
     maxWidth: '100%', maxHeight: '100%', objectFit: 'contain',
     // Clip fades arrive as ~10 opacity updates a second: ease between them.
     opacity: Math.min(1, m.opacity), transition: 'opacity 120ms linear', filter: `brightness(${Math.min(2, m.brightness)})`,
-    transform: `rotate(${m.rotationDeg + (fix.mirror ? -1 : 1) * (m.correctionDeg ?? 0)}deg) scale(${m.scale})`,
+    transform: `rotate(${fix.mirror ? (m.mirrorRotationDeg ?? m.rotationDeg) : m.rotationDeg}deg) scale(${m.scale})`,
   } : {};
   const quarterTurn = Math.abs(fix.rot % 180) === 90;
   return (

@@ -5,7 +5,7 @@ import { hardwareOutputsEnabled } from './outputGate';
 /** What the real projector shows: only the clip's graphic on black (no editor, no wallpaper). Sent to the /?projector window. */
 export type ProjMsg = {
   url: string | null; kind: 'image' | 'video' | null;
-  opacity: number; brightness: number; correctionDeg?: number; rotationDeg: number; scale: number;
+  opacity: number; brightness: number; mirrorRotationDeg?: number; rotationDeg: number; scale: number;
   playing: boolean; mediaT: number; loop: boolean; // wanted media time in seconds
 };
 export const PROJ_CHANNEL = 'lieu-projector';
@@ -39,10 +39,12 @@ export function currentProjMsg(): ProjMsg {
   const mime = a?.mime ?? (clip.assetId.endsWith('.svg') ? 'image/svg+xml' : clip.assetId.match(/\.(mp4|webm|mov)$/) ? 'video/mp4' : 'image/png');
   const url = a?.url ?? new URL(`${import.meta.env.BASE_URL}examples/${clip.assetId}`, location.href).href;
   const k = assetKind(mime);
+  const correction = projectorCorrectionDeg(clip.assetId, s.rig.owner[s.rig.emitterNodes.projector] ?? 'yaw', motion.bodyYaw ?? 0, motion.yawY);
   return {
     url, kind: k === 'video' ? 'video' : k === 'image' ? 'image' : null,
-    correctionDeg: projectorCorrectionDeg(clip.assetId, s.rig.owner[s.rig.emitterNodes.projector] ?? 'yaw', motion.bodyYaw ?? 0, motion.yawY),
-    opacity: p.opacity, brightness: p.brightness, rotationDeg: p.rotationDeg, scale: p.scale,
+    // Reused fullscreen windows may still run an older bundle that reads only rotationDeg.
+    mirrorRotationDeg: p.rotationDeg - correction,
+    opacity: p.opacity, brightness: p.brightness, rotationDeg: p.rotationDeg + correction, scale: p.scale,
     playing: s.playing, mediaT: Math.max(0, s.tSec - clip.fromSec + (clip.mediaOffsetSec ?? 0)), loop: clip.loopMedia !== false,
   };
 }
