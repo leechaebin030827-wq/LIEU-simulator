@@ -386,7 +386,14 @@ describe('evaluateSequenceAt', () => {
     const bgm = readFileSync('public/examples/media/bgm_comedy_cartoon.mp3');
     expect(bgm.toString('ascii', 0, 3) === 'ID3' || (bgm[0] === 0xff && (bgm[1] & 0xe0) === 0xe0)).toBe(true); // an MP3 (ID3 tag or frame sync)
     expect(seq.notes).toContain('[BGM_COMEDY_V1]'); // App.tsx refreshes older autosaves of this scenario by this tag
-    expect(audioGainAt(clipOf('bgm_ambient'), 40)).toBeCloseTo(0.5, 3);
+    const voices = seq.tracks.audio.filter((clip) => clip.id.startsWith('lieu_voice_'));
+    expect(voices).toHaveLength(6);
+    expect(voices.every((clip) => clip.nativeRate && clip.gain > 0 && readFileSync(`public/examples/${clip.assetId}`).length > 0)).toBe(true);
+    expect(voices.map((clip) => clip.fromSec)).toEqual([0.7, 6.9, 14.05, 29.7, 38.4, 52.2]);
+    expect(elapsedAtScenarioTime(seq, voices[0].toSec) - elapsedAtScenarioTime(seq, voices[0].fromSec)).toBeCloseTo(3.12, 2);
+    expect(elapsedAtScenarioTime(seq, voices[1].toSec) - elapsedAtScenarioTime(seq, voices[1].fromSec)).toBeCloseTo(3.79, 2);
+    expect(audioGainAt(clipOf('bgm_ambient'), 40)).toBeCloseTo(0.1, 3);
+    expect(audioGainAt(clipOf('bgm_ambient'), 45)).toBeCloseTo(0.5, 3);
     expect(audioGainAt(clipOf('bgm_ambient'), 70)).toBeCloseTo(0.5 * 0.35, 3);
     // The night song fades in over 2 s and reaches song time 51 s exactly as the fade ends, at the night switch (63 s).
     expect(clipOf('bgm_night')).toEqual(expect.objectContaining({ fromSec: 61, fadeInSec: 2, mediaOffsetSec: 49, gain: 0.25, assetId: 'media/bgm_night_dance.mp3' }));

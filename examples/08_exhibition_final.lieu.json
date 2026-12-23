@@ -6,7 +6,7 @@
   "fps": 30,
   "loop": true,
   "demoPreviewOnly": false,
-  "notes": "[SERVICE_V40] 야간 애교에 2초 안팎의 둠칫 스웨이·틸트 박자를 넣고 핑크→라벤더→하트핑크→하늘색→웜옐로 조명을 느린 호흡과 웨이브로 전환합니다. 10초 동안 젠틀하게 루프합니다. [TILT15_V41] 좌우 착석 확인에서 고개를 -15°까지 완전히 숙입니다. [MOTION_V80] 착석 확인을 눈맞춤·미소·깜빡임 박자에 맞추고 시작 버튼 전에 정면 복귀, 시작 버튼 누를 때 UI 클릭음과 우회경로 투사 때 차임, 전시 영상(mp4) 소리는 음소거, 처음 좌우 살피기 깜빡임에만 효과음, 밤이 되면 고개를 최대한 숙인 채(-15° 근처) 신나는 노래에 맞춰 웃으며 좌우를 보며 애교, 하트 눈·연분홍 조명, 버튼을 떼자마자 뒤뚱뒤뚱 빙그르르 한 바퀴(얼굴이 오른쪽으로 돌아 사라지고, 안 보이는 사이 반대편으로 넘어가 왼쪽에서 다시 나타나 정면에 멈춤, 틸트는 끝까지 계속 흔들림), 인사 끄덕임에서 바로 왼쪽 위를 보고 오늘 날씨 투사 후 미소, 공사 확인 레일은 모니터 쪽 끝(-0.04 m)까지, 숙이는 동작은 -15°, 고개·레일은 느린 이동 없음. [NIGHT_DANCE_V4] 밤 댄스 회전 착시: 눈이 켜져 있는 동안 얼굴은 오른쪽으로만 돈다. 옆을 지나면 눈 소등 + 바닥 반짝 버스트, 안 보이는 사이 최대한 빨리 되감고, 왼쪽에서 이미 오른쪽으로 돌며 리드 신스와 함께 점등. 링은 꺼지지 않고 방 기준으로 고정된 혜성 하나가 회전 방향으로 정확히 한 바퀴(얼굴과 함께 출발 → 등 뒤로 같은 속도 → 얼굴 바로 앞에서 왼쪽으로 나와 정면에서 같이 도착). 착석 확인 좌우 각도 ±42→±36. [SHOW_TIMING_V2] [BGM_COMEDY_V1] 기본 배경음을 bgm_comedy_cartoon.mp3(코미디 카툰, 169.7초·루프 불필요)로 교체. 프로젝션 그래픽 페이드 0.8~1초·유지 연장, 우회 지도는 모니터에서 돌아서는 43.9초부터, 출발 버튼은 클릭음 파형(0.065초 타격·0.085초 피크)에 맞춰 눌림. [RAIL_DEFAULT_V2] 레일은 밤 댄스까지 내내 디폴트(-0.12 m)에 서 있고, 공사 확인(43~43.9초) 때만 모니터 쪽 끝(-0.04 m)으로 간다. 왕복 거리가 길어 5.4초에 걸쳐 이동한다.",
+  "notes": "[SERVICE_V40] 야간 애교에 2초 안팎의 둠칫 스웨이·틸트 박자를 넣고 핑크→라벤더→하트핑크→하늘색→웜옐로 조명을 느린 호흡과 웨이브로 전환합니다. 10초 동안 젠틀하게 루프합니다. [TILT15_V41] 좌우 착석 확인에서 고개를 -15°까지 완전히 숙입니다. [MOTION_V80] 착석 확인을 눈맞춤·미소·깜빡임 박자에 맞추고 시작 버튼 전에 정면 복귀, 시작 버튼 누를 때 UI 클릭음과 우회경로 투사 때 차임, 전시 영상(mp4) 소리는 음소거, 처음 좌우 살피기 깜빡임에만 효과음, 밤이 되면 고개를 최대한 숙인 채(-15° 근처) 신나는 노래에 맞춰 웃으며 좌우를 보며 애교, 하트 눈·연분홍 조명, 버튼을 떼자마자 뒤뚱뒤뚱 빙그르르 한 바퀴(얼굴이 오른쪽으로 돌아 사라지고, 안 보이는 사이 반대편으로 넘어가 왼쪽에서 다시 나타나 정면에 멈춤, 틸트는 끝까지 계속 흔들림), 인사 끄덕임에서 바로 왼쪽 위를 보고 오늘 날씨 투사 후 미소, 공사 확인 레일은 모니터 쪽 끝(-0.04 m)까지, 숙이는 동작은 -15°, 고개·레일은 느린 이동 없음. [NIGHT_DANCE_V4] 밤 댄스 회전 착시: 눈이 켜져 있는 동안 얼굴은 오른쪽으로만 돈다. 옆을 지나면 눈 소등 + 바닥 반짝 버스트, 안 보이는 사이 최대한 빨리 되감고, 왼쪽에서 이미 오른쪽으로 돌며 리드 신스와 함께 점등. 링은 꺼지지 않고 방 기준으로 고정된 혜성 하나가 회전 방향으로 정확히 한 바퀴(얼굴과 함께 출발 → 등 뒤로 같은 속도 → 얼굴 바로 앞에서 왼쪽으로 나와 정면에서 같이 도착). 착석 확인 좌우 각도 ±42→±36. [SHOW_TIMING_V2] [BGM_COMEDY_V1] 기본 배경음을 bgm_comedy_cartoon.mp3(코미디 카툰, 169.7초·루프 불필요)로 교체. 프로젝션 그래픽 페이드 0.8~1초·유지 연장, 우회 지도는 모니터에서 돌아서는 43.9초부터, 출발 버튼은 클릭음 파형(0.065초 타격·0.085초 피크)에 맞춰 눌림. [RAIL_DEFAULT_V2] 레일은 밤 댄스까지 내내 디폴트(-0.12 m)에 서 있고, 공사 확인(43~43.9초) 때만 모니터 쪽 끝(-0.04 m)으로 간다. 왕복 거리가 길어 5.4초에 걸쳐 이동한다. [VOICE_EUNHA_V1] 환영·안전벨트·출발·날씨·공사·직진 안내 대사 6개를 장면에 맞춰 분리 배치하고 배경음을 대사 동안 낮춥니다.",
   "tracks": {
     "motion": {
       "railX": {
@@ -4050,6 +4050,78 @@
         "loop": false
       },
       {
+        "id": "lieu_voice_welcome",
+        "fromSec": 0.7,
+        "toSec": 3.196,
+        "assetId": "media/lieu_voice_01_welcome.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "lieu_voice_seatbelt",
+        "fromSec": 6.9,
+        "toSec": 9.932,
+        "assetId": "media/lieu_voice_02_seatbelt.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "lieu_voice_departure",
+        "fromSec": 14.05,
+        "toSec": 17.79,
+        "assetId": "media/lieu_voice_03_departure.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "lieu_voice_weather",
+        "fromSec": 29.7,
+        "toSec": 33.03,
+        "assetId": "media/lieu_voice_04_weather.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "lieu_voice_construction",
+        "fromSec": 38.4,
+        "toSec": 41.91,
+        "assetId": "media/lieu_voice_05_construction.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
+        "id": "lieu_voice_detour",
+        "fromSec": 52.2,
+        "toSec": 56.48,
+        "assetId": "media/lieu_voice_06_detour.mp3",
+        "mediaOffsetSec": 0,
+        "gain": 1.4,
+        "fadeInSec": 0,
+        "fadeOutSec": 0,
+        "loop": false,
+        "nativeRate": true
+      },
+      {
         "id": "aegyo_giggle",
         "fromSec": 63.4,
         "toSec": 65.4,
@@ -4121,6 +4193,144 @@
         "gainTrack": {
           "kind": "numeric",
           "keys": [
+            {
+              "id": "amb_voice_duck_0",
+              "tSec": 0,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_1",
+              "tSec": 3.196,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_2",
+              "tSec": 3.496,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_3",
+              "tSec": 6.65,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_4",
+              "tSec": 6.9,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_5",
+              "tSec": 9.932,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_6",
+              "tSec": 10.232,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_7",
+              "tSec": 13.8,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_8",
+              "tSec": 14.05,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_9",
+              "tSec": 17.79,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_10",
+              "tSec": 18.09,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_11",
+              "tSec": 29.45,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_12",
+              "tSec": 29.7,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_13",
+              "tSec": 33.03,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_14",
+              "tSec": 33.33,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_15",
+              "tSec": 38.15,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_16",
+              "tSec": 38.4,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_17",
+              "tSec": 41.91,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_18",
+              "tSec": 42.21,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_19",
+              "tSec": 51.95,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_20",
+              "tSec": 52.2,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_21",
+              "tSec": 56.48,
+              "value": 0.2,
+              "interpolationToNext": "smoothstep"
+            },
+            {
+              "id": "amb_voice_duck_22",
+              "tSec": 56.78,
+              "value": 1,
+              "interpolationToNext": "smoothstep"
+            },
             {
               "id": "amb_gain_0",
               "tSec": 61,
