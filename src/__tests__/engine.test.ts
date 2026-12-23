@@ -398,7 +398,9 @@ describe('evaluateSequenceAt', () => {
     const voices = seq.tracks.audio.filter((clip) => clip.id.startsWith('lieu_voice_'));
     expect(voices).toHaveLength(7);
     expect(voices.every((clip) => clip.nativeRate && clip.gain > 0 && readFileSync(`public/examples/${clip.assetId}`).length > 0)).toBe(true);
-    expect(voices.map((clip) => clip.fromSec)).toEqual([1.9, 6.9, 14.05, 29.2, 38.4, 52.2, 81]);
+    expect(voices.map((clip) => clip.fromSec)).toEqual([1.9, 6.9, 14.05, 29.5, 38.4, 52.2, 81]);
+    expect(evaluateSequenceAt(seq, 29.3).activeAudio.map((clip) => clip.id)).not.toContain('lieu_voice_weather');
+    expect(evaluateSequenceAt(seq, 29.6).activeAudio.map((clip) => clip.id)).toContain('lieu_voice_weather');
     expect(evaluateSequenceAt(seq, 1.8).activeAudio.map((clip) => clip.id)).not.toContain('lieu_voice_welcome');
     expect(evaluateSequenceAt(seq, 2).activeAudio.map((clip) => clip.id)).toContain('lieu_voice_welcome');
     expect(elapsedAtScenarioTime(seq, voices[0].toSec) - elapsedAtScenarioTime(seq, voices[0].fromSec)).toBeCloseTo(3.12, 2);
