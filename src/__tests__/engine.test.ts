@@ -18,14 +18,14 @@ const ex = (f: string) => JSON.parse(readFileSync(`examples/${f}`, 'utf8'));
 const examples = readdirSync('examples').filter((f) => f.endsWith('.lieu.json') && !f.startsWith('_backup_'));
 
 describe('evaluateSequenceAt', () => {
-  it('plays the arrival announcement during the goodbye and door guidance', () => {
-    const seq = validateSequence(ex('03_arrival.lieu.json'));
+  it('plays the arrival announcement at the end of the final exhibition', () => {
+    const seq = validateSequence(ex('08_exhibition_final.lieu.json'));
     const voice = seq.tracks.audio.find((clip) => clip.id === 'lieu_voice_arrival')!;
-    const goodbye = seq.tracks.projector.clips.find((clip) => clip.assetId === 'media/goodbye.svg')!;
-    expect(voice).toEqual(expect.objectContaining({ fromSec: goodbye.fromSec, toSec: 24.004, nativeRate: true }));
-    expect(voice.toSec).toBeLessThan(goodbye.toSec);
+    expect(voice).toEqual(expect.objectContaining({ fromSec: 82.5, toSec: 91.904, nativeRate: true }));
     expect(readFileSync(`public/examples/${voice.assetId}`).length).toBeGreaterThan(0);
-    expect(evaluateSequenceAt(seq, 16.8).activeAudio.map((clip) => clip.id)).toContain(voice.id);
+    expect(evaluateSequenceAt(seq, 83).activeAudio.map((clip) => clip.id)).toContain(voice.id);
+    expect(evaluateSequenceAt(seq, 92).activeAudio.map((clip) => clip.id)).not.toContain(voice.id);
+    expect(validateSequence(ex('03_arrival.lieu.json')).tracks.audio.some((clip) => clip.id === voice.id)).toBe(false);
   });
   it('final exhibition stays aligned and presents the opening welcome to the right-side guest', () => {
     const seq = validateSequence(ex('08_exhibition_final.lieu.json'));
@@ -396,9 +396,9 @@ describe('evaluateSequenceAt', () => {
     expect(bgm.toString('ascii', 0, 3) === 'ID3' || (bgm[0] === 0xff && (bgm[1] & 0xe0) === 0xe0)).toBe(true); // an MP3 (ID3 tag or frame sync)
     expect(seq.notes).toContain('[BGM_COMEDY_V1]'); // App.tsx refreshes older autosaves of this scenario by this tag
     const voices = seq.tracks.audio.filter((clip) => clip.id.startsWith('lieu_voice_'));
-    expect(voices).toHaveLength(6);
+    expect(voices).toHaveLength(7);
     expect(voices.every((clip) => clip.nativeRate && clip.gain > 0 && readFileSync(`public/examples/${clip.assetId}`).length > 0)).toBe(true);
-    expect(voices.map((clip) => clip.fromSec)).toEqual([1.1, 6.9, 14.05, 29.2, 38.4, 52.2]);
+    expect(voices.map((clip) => clip.fromSec)).toEqual([1.1, 6.9, 14.05, 29.2, 38.4, 52.2, 82.5]);
     expect(evaluateSequenceAt(seq, 0.9).activeAudio.map((clip) => clip.id)).not.toContain('lieu_voice_welcome');
     expect(evaluateSequenceAt(seq, 1.2).activeAudio.map((clip) => clip.id)).toContain('lieu_voice_welcome');
     expect(elapsedAtScenarioTime(seq, voices[0].toSec) - elapsedAtScenarioTime(seq, voices[0].fromSec)).toBeCloseTo(3.12, 2);
@@ -406,6 +406,7 @@ describe('evaluateSequenceAt', () => {
     expect(audioGainAt(clipOf('bgm_ambient'), 40)).toBeCloseTo(0.1, 3);
     expect(audioGainAt(clipOf('bgm_ambient'), 45)).toBeCloseTo(0.5, 3);
     expect(audioGainAt(clipOf('bgm_ambient'), 70)).toBeCloseTo(0.5 * 0.35, 3);
+    expect(audioGainAt(clipOf('bgm_ambient'), 85)).toBeCloseTo(0.1, 3);
     // The night song fades in over 2 s and reaches song time 51 s exactly as the fade ends, at the night switch (63 s).
     expect(clipOf('bgm_night')).toEqual(expect.objectContaining({ fromSec: 61, fadeInSec: 2, mediaOffsetSec: 49, gain: 0.25, assetId: 'media/bgm_night_dance.mp3' }));
     const night = clipOf('bgm_night');

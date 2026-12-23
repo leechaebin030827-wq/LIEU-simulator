@@ -6,7 +6,7 @@
   "fps": 30,
   "loop": false,
   "demoPreviewOnly": true,
-  "notes": "PREVIEW ONLY. 도착: 기본 위치 -> 앞으로 나와 곧 도착 안내 -> 차 안 둘러보기 -> 웃으며 작별 인사 -> 문 쪽(루 기준 오른쪽)으로 안내 -> 기본 위치 복귀. 문 방향의 yaw 부호(+)는 가정값입니다. [VOICE_ARRIVAL_V1] 도착과 하차 안내 대사를 작별 인사·문 쪽 안내 장면에 재생합니다.",
+  "notes": "PREVIEW ONLY. 도착: 기본 위치 -> 앞으로 나와 곧 도착 안내 -> 차 안 둘러보기 -> 웃으며 작별 인사 -> 문 쪽(루 기준 오른쪽)으로 안내 -> 기본 위치 복귀. 문 방향의 yaw 부호(+)는 가정값입니다.",
   "tracks": {
     "motion": {
       "railX": {
@@ -3942,18 +3942,6 @@
         "fadeInSec": 0.002,
         "fadeOutSec": 0.02,
         "loop": false
-      },
-      {
-        "id": "lieu_voice_arrival",
-        "fromSec": 14.6,
-        "toSec": 24.004,
-        "assetId": "media/lieu_voice_arrival.mp3",
-        "mediaOffsetSec": 0,
-        "gain": 1.4,
-        "fadeInSec": 0,
-        "fadeOutSec": 0,
-        "loop": false,
-        "nativeRate": true
       }
     ],
     "events": [
