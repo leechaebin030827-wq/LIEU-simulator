@@ -1,10 +1,11 @@
 import { useStore, assetKind } from '../store';
+import { projectorCorrectionDeg } from '../engine/projection';
 import { hardwareOutputsEnabled } from './outputGate';
 
 /** What the real projector shows: only the clip's graphic on black (no editor, no wallpaper). Sent to the /?projector window. */
 export type ProjMsg = {
   url: string | null; kind: 'image' | 'video' | null;
-  opacity: number; brightness: number; rotationDeg: number; scale: number;
+  opacity: number; brightness: number; correctionDeg?: number; rotationDeg: number; scale: number;
   playing: boolean; mediaT: number; loop: boolean; // wanted media time in seconds
 };
 export const PROJ_CHANNEL = 'lieu-projector';
@@ -31,7 +32,7 @@ function delegateFullscreen(e: Event) {
 export function currentProjMsg(): ProjMsg {
   const s = useStore.getState();
   if (!hardwareOutputsEnabled() || !s.playing) return { url: null, kind: null, opacity: 0, brightness: 1, rotationDeg: 0, scale: 1, playing: false, mediaT: 0, loop: true };
-  const p = s.evalNow().projector;
+  const { projector: p, motion } = s.evalNow();
   const clip = p.activeClips[p.activeClips.length - 1];
   if (!clip || p.opacity <= 0.001) return { url: null, kind: null, opacity: 0, brightness: 1, rotationDeg: 0, scale: 1, playing: s.playing, mediaT: 0, loop: true };
   const a = s.assets[clip.assetId];
@@ -40,6 +41,7 @@ export function currentProjMsg(): ProjMsg {
   const k = assetKind(mime);
   return {
     url, kind: k === 'video' ? 'video' : k === 'image' ? 'image' : null,
+    correctionDeg: projectorCorrectionDeg(clip.assetId, s.rig.owner[s.rig.emitterNodes.projector] ?? 'yaw', motion.bodyYaw ?? 0, motion.yawY),
     opacity: p.opacity, brightness: p.brightness, rotationDeg: p.rotationDeg, scale: p.scale,
     playing: s.playing, mediaT: Math.max(0, s.tSec - clip.fromSec + (clip.mediaOffsetSec ?? 0)), loop: clip.loopMedia !== false,
   };
@@ -69,7 +71,7 @@ export function startProjectorBroadcast() {
     if (key !== last || (m.kind === 'video' && m.playing && now - lastAt > 1000) || now - lastAt > 2000) {
       chan!.postMessage(m); last = key; lastAt = now;
     }
-  }, 100);
+  }, 1000 / 30);
 }
 
 /** Opens ONLY the projector window, covering the second display (the editor window stays on its own screen). A first click in it (or F) makes it true

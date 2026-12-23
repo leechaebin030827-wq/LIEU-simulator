@@ -5,10 +5,21 @@ export function downwardFloorHit(origin: Point3, floorY: number): [number, numbe
   return floorY < origin[1] ? [origin[0], floorY, origin[2]] : null;
 }
 
-/** Keep guidance graphics facing the audience while the robot body turns. */
+/** Lens heading relative to the audience, positive counterclockwise viewed from above. */
+function lensHeadingDeg(lens: string, bodyDeg: number, headDeg: number): number {
+  if (lens === 'fixedRail') return 0;
+  return bodyDeg + (lens === 'yaw' || lens === 'tilt' ? headDeg : 0);
+}
+
+export function audienceFixedArtwork(assetId?: string): boolean {
+  return /^media\/(?:detour_[123]|seatbelt_lock_(?:open|engage|locked)|weather_today)\.svg$/.test(assetId ?? '');
+}
+
+/** CSS rotates clockwise, so this angle cancels the physical lens heading on the floor. */
+export function projectorCorrectionDeg(assetId: string | undefined, lens: string, bodyDeg: number, headDeg: number): number {
+  return audienceFixedArtwork(assetId) ? lensHeadingDeg(lens, bodyDeg, headDeg) : 0;
+}
+
 export function floorArtworkHeadingDeg(assetId: string | undefined, lens: string, bodyDeg: number, headDeg: number, artworkDeg: number, frontDeg: number): number {
-  const audienceFixed = /^media\/(?:detour_[123]|seatbelt_lock_(?:open|engage|locked))\.svg$/.test(assetId ?? '');
-  const body = audienceFixed || lens === 'fixedRail' ? 0 : bodyDeg;
-  const head = audienceFixed ? 0 : lens === 'yaw' || lens === 'tilt' ? headDeg : 0;
-  return frontDeg + artworkDeg + body + head;
+  return frontDeg + artworkDeg + lensHeadingDeg(lens, bodyDeg, headDeg) - projectorCorrectionDeg(assetId, lens, bodyDeg, headDeg);
 }

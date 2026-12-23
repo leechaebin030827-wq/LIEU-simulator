@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore, assetKind } from '../store';
-import { downwardFloorHit, floorArtworkHeadingDeg } from '../engine/projection';
+import { previewRailX } from '../engine/rig';
+import { audienceFixedArtwork, downwardFloorHit, floorArtworkHeadingDeg } from '../engine/projection';
 import { frame } from './runtime';
 import { stillImageUrl } from '../runtime/svgStill';
 
@@ -107,11 +108,15 @@ export function Projection() {
     if (bm) bm.visible = false;
     if (!hasHit) { if (lines.current) lines.current.visible = false; return; }
     tmp.hit.set(...floorHit!);
+    if (audienceFixedArtwork(clip?.assetId) && lens !== 'fixedRail') {
+      tmp.hit.x = o0[0] + (ex.opticalOriginXm ?? 0) + previewRailX(st.motion.railX);
+      tmp.hit.z = o0[2] + (ex.opticalOriginZm ?? 0);
+    }
     const W = (ex.projectedWidthM ?? PROJ_DEFAULTS.widthM) * st.projector.scale;
     const aspect = media?.aspect ?? 1;
     const H = W / aspect;
     m.position.set(tmp.hit.x, floorY + 0.0008, tmp.hit.z);
-    // Seatbelt and route graphics face the audience while the robot turns.
+    // Guidance graphics face the audience while the robot turns.
     const angle = floorArtworkHeadingDeg(clip?.assetId, lens, st.motion.bodyYaw ?? 0, st.motion.yawY, st.projector.rotationDeg, PROJ_DEFAULTS.projectedFrontDeg);
     m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ((angle * Math.PI) / 180);
     m.scale.set(W, H, 1);

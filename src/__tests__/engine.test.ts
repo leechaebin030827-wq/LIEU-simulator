@@ -8,7 +8,7 @@ import { computeStageMatrices } from '../engine/rig';
 import { defaultRig } from '../engine/rigDefaults';
 import { motionWarnings } from '../engine/limits';
 import { evalNumeric } from '../engine/interp';
-import { downwardFloorHit, floorArtworkHeadingDeg } from '../engine/projection';
+import { downwardFloorHit, floorArtworkHeadingDeg, projectorCorrectionDeg } from '../engine/projection';
 import type { LieuSequence } from '../engine/types';
 import { elapsedAtScenarioTime, playbackRateAt, scenarioTimeAtElapsed } from '../runtime/playbackRate';
 
@@ -357,6 +357,13 @@ describe('evaluateSequenceAt', () => {
       expect(readFileSync(`public/examples/${clip.assetId}`).length).toBeGreaterThan(0);
       expect(floorArtworkHeadingDeg(clip.assetId, 'carriage', -19, -17, 0, 90)).toBe(90);
       expect(floorArtworkHeadingDeg(clip.assetId, 'yaw', 19, 17, 0, 90)).toBe(90);
+    }
+    for (const id of ['media/weather_today.svg', 'media/seatbelt_lock_locked.svg']) {
+      for (const body of [-42, 0, 36]) {
+        expect(projectorCorrectionDeg(id, 'carriage', body, 17)).toBe(body);
+        expect(projectorCorrectionDeg(id, 'yaw', body, 17)).toBe(body + 17);
+        expect(floorArtworkHeadingDeg(id, 'yaw', body, 17, 0, 90)).toBe(90);
+      }
     }
     expect(floorArtworkHeadingDeg('media/welcome.svg', 'carriage', -19, -17, 0, 90)).toBe(71);
     // Every graphic eases in and out over ~0.8-1 s and stays a while at full (not a 3 s flash with a 0.4 s cut).
