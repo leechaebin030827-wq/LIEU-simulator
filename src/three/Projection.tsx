@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore, assetKind } from '../store';
-import { downwardFloorHit } from '../engine/projection';
+import { downwardFloorHit, floorArtworkHeadingDeg } from '../engine/projection';
 import { frame } from './runtime';
 import { stillImageUrl } from '../runtime/svgStill';
 
@@ -111,12 +111,9 @@ export function Projection() {
     const aspect = media?.aspect ?? 1;
     const H = W / aspect;
     m.position.set(tmp.hit.x, floorY + 0.0008, tmp.hit.z);
-    // During route guidance the preview keeps the floor map facing the audience,
-    // even while the robot turns back from the passenger monitor.
-    const routeGuide = /^media\/detour_[123]\.svg$/.test(clip?.assetId ?? '');
-    const bodyDeg = routeGuide || lens === 'fixedRail' ? 0 : (st.motion.bodyYaw ?? 0);
-    const headDeg = routeGuide ? 0 : lens === 'yaw' || lens === 'tilt' ? st.motion.yawY : 0;
-    m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(((PROJ_DEFAULTS.projectedFrontDeg + st.projector.rotationDeg + bodyDeg + headDeg) * Math.PI) / 180);
+    // Seatbelt and route graphics face the audience while the robot turns.
+    const angle = floorArtworkHeadingDeg(clip?.assetId, lens, st.motion.bodyYaw ?? 0, st.motion.yawY, st.projector.rotationDeg, PROJ_DEFAULTS.projectedFrontDeg);
+    m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ((angle * Math.PI) / 180);
     m.scale.set(W, H, 1);
     if (bm) {
       const on = show && store.view.showBeam;

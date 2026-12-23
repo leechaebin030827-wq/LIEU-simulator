@@ -8,7 +8,7 @@ import { computeStageMatrices } from '../engine/rig';
 import { defaultRig } from '../engine/rigDefaults';
 import { motionWarnings } from '../engine/limits';
 import { evalNumeric } from '../engine/interp';
-import { downwardFloorHit } from '../engine/projection';
+import { downwardFloorHit, floorArtworkHeadingDeg } from '../engine/projection';
 import type { LieuSequence } from '../engine/types';
 import { elapsedAtScenarioTime, playbackRateAt, scenarioTimeAtElapsed } from '../runtime/playbackRate';
 
@@ -339,7 +339,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, 46.6).eyes.intensity).toBeCloseTo(0.92, 2);
     expect(seq.tracks.ring24.effects.filter((effect) => effect.type === 'sparkle').every((effect) => effect.fromSec >= 63 && effect.toSec <= 82.24)).toBe(true);
     expect(seq.tracks.projector.clips.map((clip) => clip.assetId)).toEqual([
-      'media/welcome.svg', 'media/weather_today.svg',
+      'media/welcome.svg', 'media/seatbelt_lock_open.svg', 'media/seatbelt_lock_engage.svg', 'media/seatbelt_lock_locked.svg', 'media/weather_today.svg',
       'media/detour_1.svg', 'media/detour_2.svg', 'media/detour_3.svg',
       'media/aegyo_stars_1.svg', 'media/aegyo_hearts.svg', 'media/aegyo_stars_3.svg',
     ]);
@@ -349,10 +349,19 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, 5.5).projector.opacity).toBeCloseTo(0.78, 2); // stays while the head comes round
     expect(evaluateSequenceAt(seq, 6.5).projector.activeClips).toEqual([]); // gone before the seat check
     expect(evaluateSequenceAt(seq, 2).projector.rotationDeg).toBeCloseTo(0, 2);
-    expect(evaluateSequenceAt(seq, 8).projector.activeClips).toEqual([]);
+    expect(evaluateSequenceAt(seq, 8).projector.activeClips[0]?.assetId).toBe('media/seatbelt_lock_open.svg');
+    expect(evaluateSequenceAt(seq, 11.5).projector.activeClips[0]?.assetId).toBe('media/seatbelt_lock_engage.svg');
+    expect(evaluateSequenceAt(seq, 12).projector.activeClips[0]?.assetId).toBe('media/seatbelt_lock_locked.svg');
+    expect(evaluateSequenceAt(seq, 13.55).projector.activeClips).toEqual([]);
+    for (const clip of seq.tracks.projector.clips.filter((item) => item.id.startsWith('proj_seatbelt_'))) {
+      expect(readFileSync(`public/examples/${clip.assetId}`).length).toBeGreaterThan(0);
+      expect(floorArtworkHeadingDeg(clip.assetId, 'carriage', -19, -17, 0, 90)).toBe(90);
+      expect(floorArtworkHeadingDeg(clip.assetId, 'yaw', 19, 17, 0, 90)).toBe(90);
+    }
+    expect(floorArtworkHeadingDeg('media/welcome.svg', 'carriage', -19, -17, 0, 90)).toBe(71);
     // Every graphic eases in and out over ~0.8-1 s and stays a while at full (not a 3 s flash with a 0.4 s cut).
     const projOpacity = (t: number) => evaluateSequenceAt(seq, t).projector.opacity;
-    for (const [from, to] of [[0.7, 6.5], [29.1, 34.4], [43.9, 59.6], [63, 82.24]]) {
+    for (const [from, to] of [[0.7, 6.5], [7, 13.55], [29.1, 34.4], [43.9, 59.6], [63, 82.24]]) {
       expect(projOpacity(from + 0.01)).toBeLessThan(0.05);
       expect(projOpacity(from + 0.4)).toBeGreaterThan(0.2);
       expect(projOpacity(from + 0.4)).toBeLessThan(0.65);
