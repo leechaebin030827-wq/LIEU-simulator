@@ -1,18 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
   <rect width="1024" height="512" fill="#03070d"/>
-  <text x="512" y="104" text-anchor="middle" fill="#edf5ff" font-size="48" font-weight="600" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">안전벨트를 확인해 주세요</text>
-  <path d="M35 394L308 172L385 232L112 454Z" fill="#d9e7f5"/>
-  <path d="M46 404L315 183" stroke="#8faecb" stroke-width="10"/>
-  <path d="M735 211L980 395L912 462L696 307Z" fill="#d9e7f5"/>
-  <path d="M741 222L970 397" stroke="#8faecb" stroke-width="10"/>
-  <rect x="573" y="202" width="181" height="111" rx="22" fill="#23364a" stroke="#b8ddff" stroke-width="7"/>
-  <rect x="569" y="233" width="62" height="49" rx="7" fill="#03070d"/>
-  <rect x="657" y="226" width="64" height="64" rx="11" fill="#b8ddff"/>
-  <path d="M676 247h26m-26 11h26m-26 11h26" stroke="#24445e" stroke-width="4" stroke-linecap="round"/>
-  <g transform="translate(45 0)">
-    <path d="M312 218L403 218L458 235H493L530 248V267L493 280H458L403 297H312Z" fill="#eaf4ff" stroke="#9ebbd6" stroke-width="5" stroke-linejoin="round"/>
-    <rect x="455" y="246" width="38" height="24" rx="5" fill="#527ba2"/>
+  <rect x="372" y="106" width="280" height="280" rx="34" fill="#101b29" stroke="#54708a" stroke-width="5"/>
+  <path d="M407 151 482 230" fill="none" stroke="#d9e8f5" stroke-width="31" stroke-linecap="round"/>
+  <path d="M407 151 482 230" fill="none" stroke="#9fbad1" stroke-width="5" stroke-linecap="round"/>
+  <path d="M627 281 650 310" fill="none" stroke="#d9e8f5" stroke-width="29" stroke-linecap="round"/>
+  <rect x="558" y="220" width="73" height="76" rx="15" fill="#294157" stroke="#b8ddff" stroke-width="5"/>
+  <rect x="557" y="240" width="34" height="36" rx="5" fill="#03070d"/>
+  <rect x="605" y="239" width="13" height="38" rx="5" fill="#b8ddff"/>
+  <g transform="translate(0 0)">
+    <path d="M470 227H519L548 240V276L519 289H470Z" fill="#eaf4ff" stroke="#a3bed8" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="506" y="248" width="20" height="18" rx="4" fill="#597a99"/>
   </g>
   
-  <text x="512" y="397" text-anchor="middle" fill="#b8ddff" font-size="29" font-weight="500" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">찰칵</text>
 </svg>
