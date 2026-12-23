@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
-  <rect width="1024" height="512" fill="#000"/>
-  <!-- sun -->
-  <g transform="translate(180 256)" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round">
-    <circle r="62"/>
-    <path d="M0 -98V-130M0 98V130M-98 0H-130M98 0H130M-69 -69L-92 -92M69 69L92 92M-69 69L-92 92M69 -69L92 -92"/>
-  </g>
-  <g fill="#fff" font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, Arial, sans-serif" font-weight="800">
-    <text x="364" y="282" font-size="150">맑음 22°</text>
-    <text x="368" y="392" font-size="60">드라이브하기 좋은 날</text>
-  </g>
+<defs>
+ <linearGradient id="ice" x2=".85" y2="1"><stop stop-color="#ffffff"/><stop offset=".45" stop-color="#c6efff"/><stop offset="1" stop-color="#69b6ff"/></linearGradient>
+ <linearGradient id="dusk"><stop stop-color="#72bcff"/><stop offset=".52" stop-color="#d6c5ff"/><stop offset="1" stop-color="#ffb6d8"/></linearGradient>
+</defs>
+<rect width="1024" height="512" fill="#000"/>
+<path d="M125 293A97 97 0 1 1 316 249Q273 233 235 261T125 293Z" fill="url(#ice)" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 291C144 323 190 304 238 274S326 245 376 264" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 303C144 333 190 313 238 286S326 260 376 278" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 315C144 343 190 322 238 298S326 275 376 292" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 327C144 353 190 331 238 310S326 290 376 306" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 339C144 363 190 340 238 322S326 305 376 320" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 351C144 373 190 349 238 334S326 320 376 334" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 363C144 383 190 358 238 346S326 335 376 348" fill="none" stroke="#86caff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="449" y="210" font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="35" font-weight="500" fill="#9aceec">오늘의 날씨</text><text x="442" y="327" font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="102" font-weight="600" fill="#edf8ff">맑음 22°</text><text x="449" y="389" font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="35" font-weight="500" fill="#edf8ff">드라이브하기 좋은 날</text>
 </svg>
