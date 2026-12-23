@@ -12,7 +12,7 @@ function lensHeadingDeg(lens: string, bodyDeg: number, headDeg: number): number 
 }
 
 export function audienceFixedArtwork(assetId?: string): boolean {
-  return /^media\/(?:detour_[123]|seatbelt_lock_(?:open|engage|locked)|weather_today)\.svg$/.test(assetId ?? '');
+  return assetId === 'media/night_starlight.mp4' || /^media\/(?:detour_[123]|seatbelt_lock_(?:open|engage|locked)|weather_today)\.svg$/.test(assetId ?? '');
 }
 
 /** CSS rotates clockwise, so this angle cancels the physical lens heading on the floor. */

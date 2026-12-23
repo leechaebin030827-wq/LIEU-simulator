@@ -340,7 +340,7 @@ describe('evaluateSequenceAt', () => {
     expect(seq.tracks.ring24.effects.filter((effect) => effect.type === 'sparkle').every((effect) => effect.fromSec >= 63 && effect.toSec <= 82.24)).toBe(true);
     expect(seq.tracks.projector.clips.map((clip) => clip.assetId)).toEqual([
       'media/welcome.svg', 'media/seatbelt_lock_open.svg', 'media/seatbelt_lock_engage.svg', 'media/seatbelt_lock_locked.svg', 'media/weather_today.svg',
-      'media/detour_1.svg', 'media/detour_2.svg', 'media/detour_3.svg',
+      'media/detour_1.svg', 'media/detour_2.svg', 'media/detour_3.svg', 'media/night_starlight.mp4',
     ]);
     expect(evaluateSequenceAt(seq, 2).projector.activeClips[0]?.assetId).toBe('media/welcome.svg');
     expect(evaluateSequenceAt(seq, 1.7).projector.opacity).toBeCloseTo(0.78, 2);
@@ -357,7 +357,7 @@ describe('evaluateSequenceAt', () => {
       expect(floorArtworkHeadingDeg(clip.assetId, 'carriage', -19, -17, 0, 90)).toBe(90);
       expect(floorArtworkHeadingDeg(clip.assetId, 'yaw', 19, 17, 0, 90)).toBe(90);
     }
-    for (const id of ['media/weather_today.svg', 'media/seatbelt_lock_locked.svg']) {
+    for (const id of ['media/weather_today.svg', 'media/seatbelt_lock_locked.svg', 'media/night_starlight.mp4']) {
       for (const body of [-42, 0, 36]) {
         expect(projectorCorrectionDeg(id, 'carriage', body, 17)).toBe(body);
         expect(projectorCorrectionDeg(id, 'yaw', body, 17)).toBe(body + 17);
@@ -386,7 +386,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, 44.4).motion.bodyYaw).toBeLessThan(100);
     expect(evaluateSequenceAt(seq, 54).projector.activeClips[0]?.assetId).toBe('media/detour_3.svg');
     expect(evaluateSequenceAt(seq, 59).projector.activeClips[0]?.assetId).toBe('media/detour_3.svg'); // into the resumed drive
-    expect(evaluateSequenceAt(seq, 78).projector.activeClips).toEqual([]);
+    expect(evaluateSequenceAt(seq, 78).projector.activeClips[0]?.assetId).toBe('media/night_starlight.mp4');
     // Night eyes: smiling, a wink, and a beating mini heart.
     expect(evaluateSequenceAt(seq, 64).eyes.left).toEqual(smileL);
     expect(evaluateSequenceAt(seq, beat(12) + 0.1).eyes.right).toEqual(smileR);
@@ -394,7 +394,7 @@ describe('evaluateSequenceAt', () => {
     expect(evaluateSequenceAt(seq, beat(16) + 0.1).eyes.left).toEqual([0, 40, 56, 56, 16, 0, 0, 0]);
     expect(evaluateSequenceAt(seq, beat(17) + 0.1).eyes.left).toEqual([0, 0, 40, 56, 16, 0, 0, 0]);
     expect(evaluateSequenceAt(seq, beat(18) + 0.1).eyes.right).toEqual([0, 20, 28, 28, 8, 0, 0, 0]);
-    expect(evaluateSequenceAt(seq, beat(18)).projector.activeClips).toEqual([]);
+    expect(evaluateSequenceAt(seq, beat(18)).projector.activeClips[0]?.assetId).toBe('media/night_starlight.mp4');
     expect(evaluateSequenceAt(seq, beat(30)).eyes.left).toEqual(smileL);
     // The sparkle sound comes with the face's return on the lead synth.
     expect(seq.tracks.audio.find((clip) => clip.id === 'aegyo_sparkle')?.fromSec).toBe(beat(32));

@@ -259,9 +259,12 @@ export function App() {
           const restoredShow = useStore.getState().seq;
           const danceClip = (clip: { id: string; assetId: string }) =>
             /^proj_night_[012]$/.test(clip.id) && /^media\/aegyo_(stars_[13]|hearts)\.svg$/.test(clip.assetId);
-          if (restoredShow.id === '08_exhibition_final' && restoredShow.tracks.projector.clips.some(danceClip)) {
+          if (restoredShow.id === '08_exhibition_final' && !restoredShow.notes?.includes('[NIGHT_STARLIGHT_V1]')) {
+            useStore.getState().registerBuiltin('media/night_starlight.mp4');
             useStore.getState().patchSeq((seq) => {
-              seq.tracks.projector.clips = seq.tracks.projector.clips.filter((clip) => !danceClip(clip));
+              seq.tracks.projector.clips = seq.tracks.projector.clips.filter((clip) => !danceClip(clip) && clip.id !== 'proj_night_starlight');
+              seq.tracks.projector.clips.push({ id: 'proj_night_starlight', fromSec: 63, toSec: 82.24, assetId: 'media/night_starlight.mp4', visible: true, loopMedia: true });
+              seq.notes = ((seq.notes ?? '') + ' [NIGHT_STARLIGHT_V1]').trim();
             });
           }
           restored = true;
