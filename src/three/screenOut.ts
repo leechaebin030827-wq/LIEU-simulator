@@ -340,8 +340,7 @@ function drawPreparing(ctx: CanvasRenderingContext2D) {
 }
 
 /** Redraw the finished screen picture from the current source. */
-export function composeScreen(src: CanvasImageSource | null, info: ScreenInfo) {
-  const { ctx } = screenOut;
+export function composeScreen(src: CanvasImageSource | null, info: ScreenInfo, ctx = screenOut.ctx) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0); // everything below is in 4K pixels

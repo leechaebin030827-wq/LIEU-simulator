@@ -142,7 +142,7 @@ function TopBar({ onPresent }: { onPresent: () => void }) {
         <HardwareMenu />
         <button className="ico" data-opens-window onClick={() => void openMonitorWindow()} title="로봇 모니터에 보이는 영상 + UI를 연결된 TV에 전체화면으로 엽니다">TV 모니터</button>
         <button className="ico" data-opens-window onClick={() => void openProjectorWindow()} title="프로젝터 화면을 두 번째 모니터용 별도 창으로 엽니다 (편집기는 그대로)">프로젝터 창</button>
-        <button className="ico cta" onClick={openExport} title="현재 시나리오를 16:9 MP4로 내보내기 — 세로 클로즈업 + 4개 시점">영상 내보내기</button>
+        <button className="ico cta" onClick={openExport} title="멀티뷰 영상, 모니터 화면 또는 전체 음성 내보내기">내보내기</button>
       </div>
       <div className="grp">
         <button className="ico" onClick={onPresent} title="편집기를 숨기고 재생 화면만 보기">▶ 발표 모드</button>

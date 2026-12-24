@@ -6,7 +6,7 @@ const media = (name: string) => readFileSync(`public/examples/media/${name}`, 'u
 
 describe('still projector graphics', () => {
   it('removes every SMIL element from the generated graphics and keeps their drawing', () => {
-    for (const name of ['welcome.svg', 'detour_1.svg', 'detour_2.svg', 'detour_3.svg']) {
+    for (const name of ['aegyo_stars_1.svg', 'aegyo_hearts.svg', 'aegyo_stars_3.svg']) {
       const src = media(name), still = stripSvgAnimation(src);
       expect(src).toMatch(/<animate/); // the live graphic does move
       expect(still).not.toMatch(/<(animate|animateTransform|animateMotion|set)\b/);

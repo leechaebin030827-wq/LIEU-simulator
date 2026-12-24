@@ -4,18 +4,18 @@ import { useStore } from '../store';
 import { audioGainAt, evaluateSequenceAt } from '../engine/evaluate';
 import type { LieuSequence } from '../engine/types';
 import { bridge } from '../three/exportBridge';
+import { createMonitorRenderer } from './monitorExport';
 import { layout, views, type SizeKey } from './exportViews';
 import { scenarioOf } from '../scenarios';
 import { elapsedAtScenarioTime, playbackRateAt, playbackRateBreaks, scenarioTimeAtElapsed } from './playbackRate';
 
-export const videoExportSupported = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined' && !!bridge.gl;
 export const FPS = 30;
 
 /** "LIEU_01_Boarding_MultiView_1080p30.mp4" for the catalogue scenarios, "LIEU_<title>_MultiView_1080p30.mp4" otherwise. */
-export function exportFileName(seq: LieuSequence, size: SizeKey): string {
+export function exportFileName(seq: LieuSequence, size: SizeKey, mode: ExportMode = 'multi'): string {
   const sc = scenarioOf(seq.id);
   const name = sc ? `${seq.id.slice(0, 2)}_${sc.file}` : (seq.title.trim().replace(/[^\w가-힣.-]+/g, '_') || 'Sequence');
-  return `LIEU_${name}_MultiView_${size}${FPS}.mp4`;
+  return mode === 'mp3' ? `LIEU_${name}_Audio.mp3` : `LIEU_${name}_${mode === 'monitor' ? 'Monitor' : 'MultiView'}_${size}${FPS}.mp4`;
 }
 
 const urlOf = (id: string) => useStore.getState().assets[id]?.url ?? `${import.meta.env.BASE_URL}examples/${id}`;
@@ -24,22 +24,25 @@ const urlOf = (id: string) => useStore.getState().assets[id]?.url ?? `${import.m
 async function mixAudio(seq: LieuSequence, sr: number): Promise<AudioBuffer | null> {
   if (!seq.tracks.audio.length) return null;
   const ctx = new OfflineAudioContext(2, Math.ceil(elapsedAtScenarioTime(seq, seq.durationSec) * sr), sr);
-  const cache = new Map<string, Promise<AudioBuffer | null>>();
+  const cache = new Map<string, Promise<AudioBuffer>>();
   for (const c of seq.tracks.audio) {
     const url = urlOf(c.assetId);
     let p = cache.get(url);
-    if (!p) { p = fetch(url).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null); cache.set(url, p); }
-    const buf = await p; if (!buf) continue;
+    if (!p) { p = fetch(url).then((r) => r.ok ? r.arrayBuffer() : Promise.reject(new Error(c.assetId + ' 로드 실패'))).then((b) => ctx.decodeAudioData(b)); cache.set(url, p); }
+    const buf = await p;
     const cuts = [c.fromSec, ...playbackRateBreaks(seq).filter((t) => t > c.fromSec && t < c.toSec), c.toSec];
     for (let i = 1; i < cuts.length; i++) {
       const from = cuts[i - 1], to = cuts[i], rate = playbackRateAt(seq, from + 1e-6);
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = c.loop; src.playbackRate.value = rate;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = c.loop; src.playbackRate.value = c.nativeRate ? 1 : rate;
       const g = ctx.createGain(); g.gain.value = 0;
-      src.connect(g).connect(ctx.destination);
+      const pan = ctx.createStereoPanner(); pan.pan.value = Math.max(-1, Math.min(1, c.panTrack?.keys[0]?.value ?? 0));
+      src.connect(g).connect(pan).connect(ctx.destination);
       const at = elapsedAtScenarioTime(seq, from);
       g.gain.setValueAtTime(audioGainAt(c, from), at);
       for (let t = from; t <= to; t += 0.025) g.gain.linearRampToValueAtTime(audioGainAt(c, t), elapsedAtScenarioTime(seq, t));
-      src.start(at, c.mediaOffsetSec + from - c.fromSec, to - from);
+      const offset = c.mediaOffsetSec + (c.nativeRate ? at - elapsedAtScenarioTime(seq, c.fromSec) : from - c.fromSec);
+      src.start(at, c.loop ? offset % buf.duration : offset);
+      src.stop(elapsedAtScenarioTime(seq, to));
     }
   }
   return ctx.startRendering();
@@ -116,23 +119,27 @@ export function renderFrame(out: HTMLCanvasElement, seq: LieuSequence, t: number
   ctx.textAlign = 'left';
 }
 
-export type ExportOpts = { size: SizeKey; audio: boolean; preview?: HTMLCanvasElement | null; onProgress: (p: number, phase: string) => void; signal: { cancelled: boolean } };
+export type ExportMode = 'multi' | 'monitor' | 'mp3';
+export type ExportOpts = { mode?: ExportMode; size: SizeKey; audio: boolean; preview?: HTMLCanvasElement | null; onProgress: (p: number, phase: string) => void; signal: { cancelled: boolean } };
 
 /** Offline deterministic render using the same variable-rate schedule as live playback. */
 export async function exportMultiViewMp4(opts: ExportOpts): Promise<Blob> {
   const { gl } = bridge;
-  if (!gl || !videoExportSupported()) throw new Error('This browser cannot export video (use a recent Chrome / Edge).');
+  const monitor = opts.mode === 'monitor';
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || (!monitor && !gl)) throw new Error('This browser cannot export video (use a recent Chrome / Edge).');
   const st = useStore.getState(), seq = st.seq;
-  const L = layout(opts.size), W = L.w, H = L.h;
-  const t0 = st.tSec; st.pause();
-  const prevRatio = gl.getPixelRatio(), prevSize = gl.getSize(new THREE.Vector2());
+  const L = layout(opts.size), W = monitor ? L.h : L.w, H = monitor ? L.w : L.h;
+  const t0 = st.tSec; if (!monitor) st.pause();
+  const prevRatio = gl?.getPixelRatio() ?? 1, prevSize = gl?.getSize(new THREE.Vector2());
   const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const renderer = monitor ? createMonitorRenderer(seq) : null;
   try {
     let audio: AudioBuffer | null = null;
     if (opts.audio && typeof AudioEncoder !== 'undefined' && (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported) {
       opts.onProgress(0, 'Mixing audio');
       audio = await mixAudio(seq, 48000);
     }
+    if (opts.audio && seq.tracks.audio.length && !audio) throw new Error('이 브라우저는 AAC 인코딩을 지원하지 않습니다. 소리 포함을 해제하거나 MP3로 내보내세요.');
     const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, ...(audio ? { audio: { codec: 'aac' as const, numberOfChannels: 2, sampleRate: 48000 } } : {}), fastStart: 'in-memory' });
     let error: unknown = null;
     const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { error = e; } });
@@ -140,14 +147,15 @@ export async function exportMultiViewMp4(opts: ExportOpts): Promise<Blob> {
     if (!(await VideoEncoder.isConfigSupported(vcfg)).supported) throw new Error('This browser cannot encode H.264 (use recent Chrome / Edge / Safari).');
     venc.configure(vcfg);
 
-    gl.setPixelRatio(1); gl.setSize(W, H, false);               // the editor canvas is covered by the dialog meanwhile; restored below
+    if (!monitor) { gl!.setPixelRatio(1); gl!.setSize(W, H, false); }               // the editor canvas is covered by the dialog meanwhile; restored below
     const playbackDuration = elapsedAtScenarioTime(seq, seq.durationSec);
-    const total = Math.ceil(playbackDuration * FPS) + 1;
+    const total = Math.ceil(playbackDuration * FPS);
     for (let i = 0; i < total; i++) {
       if (opts.signal.cancelled) throw new Error('cancelled');
       if (error) throw error;
       const t = scenarioTimeAtElapsed(seq, Math.min(playbackDuration, i / FPS));
-      renderFrame(out, seq, t, opts.size);
+      if (renderer) await renderer.draw(out, t);
+      else renderFrame(out, seq, t, opts.size);
       const frame = new VideoFrame(out, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
       venc.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
       frame.close();
@@ -167,7 +175,8 @@ export async function exportMultiViewMp4(opts: ExportOpts): Promise<Blob> {
       for (let off = 0; off < audio.length; off += 4096) {
         const n = Math.min(4096, audio.length - off), data = new Float32Array(n * 2);
         data.set(c0.subarray(off, off + n), 0); data.set(c1.subarray(off, off + n), n);
-        aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((off / 48000) * 1e6), data }));
+        const block = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((off / 48000) * 1e6), data });
+        aenc.encode(block); block.close();
       }
       await aenc.flush(); aenc.close();
       if (error) throw error;
@@ -175,7 +184,34 @@ export async function exportMultiViewMp4(opts: ExportOpts): Promise<Blob> {
     muxer.finalize(); opts.onProgress(1, 'Done');
     return new Blob([(muxer.target as ArrayBufferTarget).buffer], { type: 'video/mp4' });
   } finally {
-    gl.setPixelRatio(prevRatio); gl.setSize(prevSize.x, prevSize.y, false); gl.setScissorTest(false); gl.setViewport(0, 0, prevSize.x, prevSize.y);
-    useStore.getState().setTime(t0);
+    renderer?.close();
+    if (!monitor && gl && prevSize) {
+      gl.setPixelRatio(prevRatio); gl.setSize(prevSize.x, prevSize.y, false); gl.setScissorTest(false); gl.setViewport(0, 0, prevSize.x, prevSize.y);
+      useStore.getState().setTime(t0);
+    }
   }
+}
+
+export async function exportScenarioMp3(opts: ExportOpts): Promise<Blob> {
+  const seq = useStore.getState().seq;
+  opts.onProgress(0, '오디오 믹싱');
+  const sr = 44100;
+  const audio = await mixAudio(seq, sr);
+  const frames = audio?.length ?? Math.ceil(elapsedAtScenarioTime(seq, seq.durationSec) * sr);
+  const { Mp3Encoder } = await import('@breezystack/lamejs');
+  const encoder = new Mp3Encoder(2, sr, 192);
+  const channels = [audio?.getChannelData(0), audio?.getChannelData(1)];
+  const parts: ArrayBuffer[] = [];
+  for (let off = 0; off < frames; off += 1152) {
+    if (opts.signal.cancelled) throw new Error('cancelled');
+    const n = Math.min(1152, frames - off);
+    const pcm = channels.map(ch => ch ? Int16Array.from(ch.subarray(off, off + n), v => Math.round(Math.max(-1, Math.min(1, v)) * 32767)) : new Int16Array(n));
+    parts.push(new Uint8Array(encoder.encodeBuffer(pcm[0], pcm[1])).buffer);
+    if (off % (1152 * 32) === 0) {
+      opts.onProgress(off / frames, 'MP3 인코딩');
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  parts.push(new Uint8Array(encoder.flush()).buffer);
+  return new Blob(parts, { type: 'audio/mpeg' });
 }

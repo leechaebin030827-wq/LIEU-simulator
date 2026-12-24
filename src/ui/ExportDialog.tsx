@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { toast } from './ui-store';
 import { useExp } from './exportUi';
-import { exportFileName, exportMultiViewMp4 } from '../runtime/videoExport';
+import { exportFileName, exportMultiViewMp4, exportScenarioMp3, type ExportMode } from '../runtime/videoExport';
 import { layout, views, SIZES, type SizeKey } from '../runtime/exportViews';
 import { elapsedAtScenarioTime } from '../runtime/playbackRate';
 
@@ -26,6 +26,7 @@ function LayoutMap({ size }: { size: SizeKey }) {
 export function ExportDialog() {
   const open = useExp((s) => s.open);
   const seq = useStore((s) => s.seq);
+  const [mode, setMode] = useState<ExportMode>('multi');
   const [size, setSize] = useState<SizeKey>('1080p');
   const [audio, setAudio] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -39,11 +40,12 @@ export function ExportDialog() {
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [open, busy]);
   if (!open) return null;
-  const name = exportFileName(seq, size);
+  const name = exportFileName(seq, size, mode);
   const start = async () => {
     sig.current = { cancelled: false }; setBusy(true); setProg({ p: 0, phase: 'Preparing' }); started.current = performance.now();
     try {
-      const blob = await exportMultiViewMp4({ size, audio, preview: prev.current, signal: sig.current, onProgress: (p, phase) => setProg({ p, phase }) });
+      const run = mode === 'mp3' ? exportScenarioMp3 : exportMultiViewMp4;
+      const blob = await run({ mode, size, audio, preview: prev.current, signal: sig.current, onProgress: (p, phase) => setProg({ p, phase }) });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast(`Exported → ${name} (${(blob.size / 1048576).toFixed(1)} MB, check your Downloads folder)`, 'ok', 6000);
       useExp.setState({ open: false });
@@ -55,22 +57,26 @@ export function ExportDialog() {
   return (
     <div className="overlay" onMouseDown={() => { if (!busy) useExp.setState({ open: false }); }}>
       <div className="modal exportdlg" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <h2>Export video</h2>
-        <p className="dim">현재 시나리오를 <b>16:9 MP4</b>로 내보냅니다. 왼쪽은 세로 전체 높이의 클로즈업(정면 · 앙각), 오른쪽은 4개의 다른 시점입니다.</p>
-        <LayoutMap size={size} />
+        <h2>시나리오 내보내기</h2>
+        <label>출력 형식 <select disabled={busy} value={mode} onChange={e => { const next = e.target.value as ExportMode; setMode(next); setAudio(next === 'multi'); }}>
+          <option value="multi">멀티뷰 영상 · MP4</option>
+          <option value="monitor">모니터 화면 · MP4</option>
+          <option value="mp3">전체 음성 · MP3</option>
+        </select></label>
+        {mode === 'multi' ? <LayoutMap size={size} /> : <p className="dim">{mode === 'monitor' ? '승객 모니터에 표시되는 세로 화면을 저장합니다.' : '대사, 효과음, 배경음을 재생 타이밍에 맞춰 한 파일에 담습니다.'}</p>}
         {!busy ? (
           <>
-            <div className="exprow">
-              <label>Size<select value={size} onChange={(e) => setSize(e.target.value as SizeKey)}>{(Object.keys(SIZES) as SizeKey[]).map((k) => <option key={k} value={k}>{SIZES[k].w} × {SIZES[k].h} ({k})</option>)}</select></label>
-              <label className="chk"><input type="checkbox" checked={audio} onChange={(e) => setAudio(e.target.checked)} />Include sound</label>
-            </div>
+            {mode !== 'mp3' && <div className="exprow">
+              <label>Size<select value={size} onChange={(e) => setSize(e.target.value as SizeKey)}>{(Object.keys(SIZES) as SizeKey[]).map((k) => <option key={k} value={k}>{mode === 'monitor' ? SIZES[k].h : SIZES[k].w} × {mode === 'monitor' ? SIZES[k].w : SIZES[k].h} ({k})</option>)}</select></label>
+              <label className="chk"><input type="checkbox" checked={audio} onChange={(e) => setAudio(e.target.checked)} />소리 포함</label>
+            </div>}
             <div className="expfile"><span>File</span><code>{name}</code></div>
-            <p className="dim small">{seq.title} · {MM(elapsedAtScenarioTime(seq, seq.durationSec))} · 30 fps · 출발 전 0.8× / 이후 1×. 렌더링은 영상 길이의 절반~1배 정도 걸리고(컴퓨터에 따라 다름), 끝나면 자동으로 다운로드됩니다. 진행 중에는 이 탭을 닫지 마세요.</p>
-            <div className="modal-actions"><button onClick={() => useExp.setState({ open: false })}>Cancel</button><button className="on" autoFocus onClick={() => void start()}>Export MP4</button></div>
+            <p className="dim small">{seq.title} · {MM(elapsedAtScenarioTime(seq, seq.durationSec))} · {mode === 'mp3' ? '스테레오 192 kbps' : '30 fps'}</p>
+            <div className="modal-actions"><button onClick={() => useExp.setState({ open: false })}>Cancel</button><button className="on" autoFocus onClick={() => void start()}>{mode === 'mp3' ? 'MP3' : 'MP4'} 내보내기</button></div>
           </>
         ) : (
           <>
-            <canvas ref={prev} className="expprev" width={640} height={360} />
+            {mode !== 'mp3' && <canvas ref={prev} className="expprev" style={mode === 'monitor' ? { aspectRatio: '9 / 16', width: 'auto', maxHeight: '40vh', margin: '0 auto' } : undefined} width={mode === 'monitor' ? 202 : 640} height={360} />}
             <div className="expbarwrap"><div style={{ width: Math.round(prog.p * 100) + '%' }} /></div>
             <div className="expstat"><span>{prog.phase}</span><span>{Math.round(prog.p * 100)}%{eta > 1 ? ` · about ${Math.ceil(eta)}s left` : ''}</span></div>
             <div className="modal-actions"><button onClick={() => { sig.current.cancelled = true; }}>Cancel</button></div>

@@ -1,4 +1,5 @@
-import { composeScreen, screenOut, SCREEN_H, SCREEN_W, type SceneCaption, type TvCopy } from './screenOut';
+import { clipState, sceneCaption, loopBlack, type ScreenClip } from './monitorScene';
+import { composeScreen, screenOut, SCREEN_H, SCREEN_W } from './screenOut';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -201,24 +202,6 @@ function applyScreen() {
   }
 }
 
-/**
- * Cue-driven screen video ('screen_video' cue, payload {clips:[{src, from, dur, accel, decel}]}), treated like the wheels of the car: the clip
- * covers its whole length in `dur` scenario seconds, speeding up from rest over `accel` s (0 = already moving), cruising, and braking to a
- * smooth stop over `decel` s exactly on its last frame. It holds the last frame until the next clip and shows the first frame before the
- * first one. A reversed clip is just a pre-reversed file. Everything is a function of scenario time, so pause/scrub/loop show the same frame.
- */
-type ScreenClip = { src: string; from: number; dur: number; accel?: number; decel?: number; hold?: 'first' | 'last' };
-/** playback position (s) and speed (video-s per scenario-s) of a clip of length D at local time s */
-function clipState(c: ScreenClip, D: number, s: number): { pos: number; v: number } {
-  const T = Math.max(0.1, c.dur), a = Math.min(c.accel ?? 0, T / 2), d = Math.min(c.decel ?? 0, T / 2);
-  if (s <= 0) return { pos: 0, v: 0 };
-  if (s >= T) return { pos: D, v: 0 };
-  const vc = D / (T - a / 2 - d / 2);
-  if (a > 0 && s < a) return { pos: (vc * s * s) / (2 * a), v: (vc * s) / a };
-  if (s < T - d) return { pos: (vc * a) / 2 + vc * (s - a), v: vc };
-  const r = T - s;
-  return { pos: D - (vc * r * r) / (2 * d), v: (vc * r) / d };
-}
 /** Inverse of clipState: visible media position -> scenario-local seconds. */
 function scenarioTimeAtVideoPos(c: ScreenClip, D: number, pos: number): number {
   const T = Math.max(0.1, c.dur), a = Math.min(c.accel ?? 0, T / 2), d = Math.min(c.decel ?? 0, T / 2);
@@ -332,17 +315,6 @@ function updateStartButton(b: ButtonTimes | null, t: number) {
   screenCtl.src = on ? 'btn' : clipActive ? 'clip' : screenCtl.wantVideo ? 'video' : 'still';
 }
 
-function sceneCaption(events: { type: string; tSec: number; payload?: unknown }[], t: number): SceneCaption | null {
-  const scenes = events.filter((e) => e.type === 'scene').sort((a, b) => a.tSec - b.tSec);
-  let idx = -1;
-  scenes.forEach((e, i) => { if (e.tSec <= t + 1e-6) idx = i; });
-  if (idx < 0) return null;
-  const p = scenes[idx].payload as { title?: string; desc?: string; tv?: TvCopy } | undefined;
-  if (!p?.title) return null;
-  return { title: p.title, desc: p.desc, tv: p.tv, idx, total: scenes.length, age: t - scenes[idx].tSec, remain: idx + 1 < scenes.length ? scenes[idx + 1].tSec - t : 1e9,
-    prev: idx > 0 ? (() => { const q = scenes[idx - 1].payload as { title?: string; desc?: string; tv?: TvCopy } | undefined; return { tv: q?.tv, title: q?.title ?? '', desc: q?.desc }; })() : undefined };
-}
-
 const opaqueCache = new Map<THREE.Material, THREE.Material>();
 function opaqueOf(m: THREE.Material): THREE.Material {
   if (!m.transparent) return m;
@@ -424,14 +396,7 @@ export function Machine({ previewPaused = false }: { previewPaused?: boolean }) 
       composeScreen(screenSource, { title: s.seq.title, scene: sceneCaption(s.seq.tracks.events, st.tSec), projector: previewOnly || s.preparing || s.playing ? null : projectorMinimap(st, false), preparing: s.preparing, previewOnly });
       const loopCue = s.seq.tracks.events.find((e) => e.type === 'screen_loop_transition');
       if (loopCue) {
-        const p = loopCue.payload as { from: number; mid?: number; blackFrom?: number; blackUntil?: number; to: number };
-        const blackFrom = p.blackFrom ?? p.mid ?? p.from;
-        const blackUntil = p.blackUntil ?? p.mid ?? blackFrom;
-        const ease = (u: number) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
-        const black = st.tSec < p.from || st.tSec > p.to ? 0
-          : st.tSec <= blackFrom ? ease((st.tSec - p.from) / Math.max(1e-6, blackFrom - p.from))
-            : st.tSec <= blackUntil ? 1
-              : 1 - ease((st.tSec - blackUntil) / Math.max(1e-6, p.to - blackUntil));
+        const black = loopBlack(loopCue.payload, st.tSec);
         if (black > 0.001) {
           screenOut.ctx.save();
           screenOut.ctx.fillStyle = `rgba(0,0,0,${black})`;
